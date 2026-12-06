@@ -8,9 +8,7 @@ import {
 } from "../controllers/authController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
-
 import validate from "../middleware/validateMiddleware.js";
-
 import {
   loginLimiter,
   registerLimiter,
