@@ -9,7 +9,6 @@ const initModels = async () => {
 
   for (const model of models) {
     await model.init();
-    console.log(`Model initialized: ${model.modelName}`);
   }
 };
 
