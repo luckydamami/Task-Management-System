@@ -3,7 +3,15 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 
+import authRoutes from "./routes/authRoutes.js";
+
+import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
+
+import ApiError from "./utils/ApiError.js";
+
 const app = express();
+
+const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
 
 // Security middleware
 app.use(helmet());
@@ -11,14 +19,32 @@ app.use(helmet());
 // CORS configuration
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientUrl,
     credentials: true,
   }),
 );
 
+// Origin check for browser mutation requests
+app.use((req, res, next) => {
+  const safeMethods = ["GET", "HEAD", "OPTIONS"];
+  const origin = req.get("origin");
+
+  if (!safeMethods.includes(req.method) && origin && origin !== clientUrl) {
+    return next(new ApiError(403, "Origin not allowed"));
+  }
+
+  next();
+});
+
 // Body parsing middleware
 app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true }));
+
+app.use(
+  express.urlencoded({
+    extended: true,
+  }),
+);
+
 app.use(cookieParser());
 
 // Root route
@@ -29,7 +55,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health check route
+// Health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -38,12 +64,13 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
 // Invalid route handler
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
-  });
-});
+app.use(notFound);
+
+// Global error handler
+app.use(errorHandler);
 
 export default app;
