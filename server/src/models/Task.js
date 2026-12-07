@@ -1,11 +1,14 @@
 import mongoose from "mongoose";
 
+import { TASK_STATUS, TASK_PRIORITY } from "../constants/taskConstants.js";
+
 const taskSchema = new mongoose.Schema(
   {
     title: {
       type: String,
       required: true,
       trim: true,
+      minlength: 3,
       maxlength: 150,
     },
 
@@ -36,14 +39,14 @@ const taskSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: ["todo", "in-progress", "in-review", "completed"],
-      default: "todo",
+      enum: Object.values(TASK_STATUS),
+      default: TASK_STATUS.TODO,
     },
 
     priority: {
       type: String,
-      enum: ["low", "medium", "high", "urgent"],
-      default: "medium",
+      enum: Object.values(TASK_PRIORITY),
+      default: TASK_PRIORITY.MEDIUM,
     },
 
     dueDate: {
@@ -58,11 +61,24 @@ const taskSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    optimisticConcurrency: true,
   },
 );
 
-taskSchema.index({ projectId: 1, status: 1 });
-taskSchema.index({ assignedTo: 1, status: 1 });
+taskSchema.index({
+  projectId: 1,
+  status: 1,
+});
+
+taskSchema.index({
+  assignedTo: 1,
+  status: 1,
+});
+
+taskSchema.index({
+  projectId: 1,
+  dueDate: 1,
+});
 
 const Task = mongoose.model("Task", taskSchema);
 
