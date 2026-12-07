@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
+import authorizationTestRoutes from "./routes/authorizationTestRoutes.js";
 
 import authRoutes from "./routes/authRoutes.js";
 
@@ -66,6 +67,11 @@ app.get("/api/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
+// Development-only authorization testing routes
+if (process.env.NODE_ENV === "development") {
+  app.use("/api/test/authorization", authorizationTestRoutes);
+}
 
 // Invalid route handler
 app.use(notFound);
