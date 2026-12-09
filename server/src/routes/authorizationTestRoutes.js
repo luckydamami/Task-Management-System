@@ -1,7 +1,5 @@
 import express from "express";
-
 import { protect } from "../middleware/authMiddleware.js";
-
 import { requireProjectMember } from "../middleware/projectMiddleware.js";
 
 import {
@@ -15,7 +13,6 @@ import {
 } from "../middleware/taskMiddleware.js";
 
 import { PERMISSIONS } from "../constants/permissions.js";
-
 import { ROLES } from "../constants/roles.js";
 
 const router = express.Router();

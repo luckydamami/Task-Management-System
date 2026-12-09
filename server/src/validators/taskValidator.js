@@ -1,5 +1,4 @@
 import { z } from "zod";
-
 import { TASK_STATUS, TASK_PRIORITY } from "../constants/taskConstants.js";
 
 // ==========================================
@@ -22,9 +21,7 @@ const descriptionSchema = z
   .max(2000, "Description cannot exceed 2000 characters");
 
 const statusSchema = z.enum(Object.values(TASK_STATUS));
-
 const prioritySchema = z.enum(Object.values(TASK_PRIORITY));
-
 const dueDateSchema = z
   .string()
   .datetime({ offset: true })
@@ -38,15 +35,10 @@ const dueDateSchema = z
 export const createTaskSchema = z
   .object({
     title: titleSchema,
-
     description: descriptionSchema.optional(),
-
     assignedTo: objectIdSchema.nullable().optional(),
-
     status: statusSchema.default(TASK_STATUS.TODO),
-
     priority: prioritySchema.default(TASK_PRIORITY.MEDIUM),
-
     dueDate: dueDateSchema.optional(),
   })
   .strict();
@@ -58,15 +50,10 @@ export const createTaskSchema = z
 export const updateTaskSchema = z
   .object({
     title: titleSchema.optional(),
-
     description: descriptionSchema.optional(),
-
     assignedTo: objectIdSchema.nullable().optional(),
-
     status: statusSchema.optional(),
-
     priority: prioritySchema.optional(),
-
     dueDate: dueDateSchema.optional(),
   })
   .strict()
@@ -81,9 +68,7 @@ export const updateTaskSchema = z
 export const taskQuerySchema = z
   .object({
     search: z.string().trim().max(150).optional(),
-
     status: statusSchema.optional(),
-
     priority: prioritySchema.optional(),
 
     assignedTo: z
@@ -96,7 +81,6 @@ export const taskQuerySchema = z
       .optional(),
 
     page: z.coerce.number().int().min(1).default(1),
-
     limit: z.coerce.number().int().min(1).max(100).default(10),
 
     sortBy: z

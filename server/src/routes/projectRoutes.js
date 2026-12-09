@@ -1,5 +1,4 @@
 import express from "express";
-
 import {
   createProject,
   getProjects,
@@ -8,12 +7,10 @@ import {
   deleteProject,
 } from "../controllers/projectController.js";
 
+import taskRoutes from "./taskRoutes.js";
 import { protect } from "../middleware/authMiddleware.js";
-
 import { requireProjectMember } from "../middleware/projectMiddleware.js";
-
 import { requirePermission } from "../middleware/authorizeMiddleware.js";
-
 import validate, { validateQuery } from "../middleware/validateMiddleware.js";
 
 import {
@@ -34,6 +31,9 @@ router.post("/", validate(createProjectSchema), createProject);
 
 // Get all projects of current user
 router.get("/", validateQuery(projectQuerySchema), getProjects);
+
+// Tasks inside a project: /api/projects/:projectId/tasks
+router.use("/:projectId/tasks", requireProjectMember, taskRoutes);
 
 // Get single project
 router.get(
