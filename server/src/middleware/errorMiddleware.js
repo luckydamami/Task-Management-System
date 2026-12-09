@@ -47,6 +47,14 @@ export const errorHandler = (err, req, res, next) => {
     errors = [];
   }
 
+  // Mongoose optimistic concurrency error
+  if (err.name === "VersionError") {
+    statusCode = 409;
+    message =
+      "Task was modified by another request. Please refresh and try again";
+    errors = [];
+  }
+
   // Prevent leaking internal errors
   if (statusCode >= 500) {
     console.error(err);

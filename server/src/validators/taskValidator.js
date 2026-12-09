@@ -123,3 +123,31 @@ export const taskParamsSchema = z
     taskId: objectIdSchema,
   })
   .strict();
+
+// ==========================================
+// 5. ASSIGN TASK VALIDATION
+// ==========================================
+
+export const assignTaskSchema = z
+  .object({
+    assignedTo: objectIdSchema.nullable(),
+  })
+  .strict();
+
+// ==========================================
+// 6. UPDATE TASK STATUS VALIDATION
+// ==========================================
+
+export const updateTaskStatusSchema = z
+  .object({
+    status: statusSchema,
+  })
+  .strict();
+
+// ==========================================
+// 7. MY TASKS QUERY VALIDATION
+// ==========================================
+
+export const myTaskQuerySchema = taskQuerySchema.omit({
+  assignedTo: true,
+});

@@ -28,6 +28,35 @@ const ensureProjectEditable = (project) => {
   }
 };
 
+const STATUS_TRANSITIONS = {
+  [TASK_STATUS.TODO]: [TASK_STATUS.IN_PROGRESS],
+
+  [TASK_STATUS.IN_PROGRESS]: [
+    TASK_STATUS.TODO,
+    TASK_STATUS.IN_REVIEW,
+    TASK_STATUS.COMPLETED,
+  ],
+
+  [TASK_STATUS.IN_REVIEW]: [TASK_STATUS.IN_PROGRESS, TASK_STATUS.COMPLETED],
+
+  [TASK_STATUS.COMPLETED]: [TASK_STATUS.IN_PROGRESS],
+};
+
+const validateStatusTransition = (currentStatus, newStatus) => {
+  if (currentStatus === newStatus) {
+    return;
+  }
+
+  const allowedStatuses = STATUS_TRANSITIONS[currentStatus] || [];
+
+  if (!allowedStatuses.includes(newStatus)) {
+    throw new ApiError(
+      400,
+      `Cannot change status from ${currentStatus} to ${newStatus}`,
+    );
+  }
+};
+
 // ========================================
 // 2. VERIFY PROJECT ACCESS
 // ========================================
@@ -383,6 +412,8 @@ export const updateTaskService = async (
   // Update status and completion timestamp
 
   if (taskData.status !== undefined) {
+    validateStatusTransition(task.status, taskData.status);
+
     task.status = taskData.status;
 
     if (taskData.status === TASK_STATUS.COMPLETED) {
@@ -497,4 +528,105 @@ export const getMyTasksService = async (userId, query = {}) => {
   };
 
   return getTasksService(filter, query);
+};
+
+// ========================================
+// 14. ASSIGN OR UNASSIGN TASK
+// ========================================
+
+export const assignTaskService = async (
+  projectId,
+  taskId,
+  userId,
+  assignedTo,
+) => {
+  return updateTaskService(projectId, taskId, userId, { assignedTo });
+};
+
+// ========================================
+// 15. GET TASK STATISTICS
+// ========================================
+
+export const getTaskStatsService = async (projectId, userId) => {
+  await ensureProjectAccess(projectId, userId);
+
+  const [result] = await Task.aggregate([
+    {
+      $match: {
+        projectId: new mongoose.Types.ObjectId(projectId),
+      },
+    },
+    {
+      $group: {
+        _id: null,
+
+        totalTasks: { $sum: 1 },
+
+        todo: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.TODO] }, 1, 0],
+          },
+        },
+
+        inProgress: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.IN_PROGRESS] }, 1, 0],
+          },
+        },
+
+        inReview: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.IN_REVIEW] }, 1, 0],
+          },
+        },
+
+        completed: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.COMPLETED] }, 1, 0],
+          },
+        },
+
+        overdue: {
+          $sum: {
+            $cond: [
+              {
+                $and: [
+                  {
+                    $ne: [{ $ifNull: ["$dueDate", null] }, null],
+                  },
+                  { $lt: ["$dueDate", "$$NOW"] },
+                  {
+                    $ne: ["$status", TASK_STATUS.COMPLETED],
+                  },
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    },
+    {
+      $project: { _id: 0 },
+    },
+  ]);
+
+  const statistics = result || {
+    totalTasks: 0,
+    todo: 0,
+    inProgress: 0,
+    inReview: 0,
+    completed: 0,
+    overdue: 0,
+  };
+
+  return {
+    ...statistics,
+
+    progress:
+      statistics.totalTasks === 0
+        ? 0
+        : Math.round((statistics.completed / statistics.totalTasks) * 100),
+  };
 };

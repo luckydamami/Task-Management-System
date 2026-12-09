@@ -3,7 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import projectRoutes from "./routes/projectRoutes.js";
-
+import taskRoutes, { myTaskRouter } from "./routes/taskRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import ApiError from "./utils/ApiError.js";
@@ -65,8 +65,13 @@ app.get("/api/health", (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+
 // Project routes
 app.use("/api/projects", projectRoutes);
+
+// My assigned tasks routes
+app.use("/api/tasks", myTaskRouter);
+
 // Invalid route handler
 app.use(notFound);
 
