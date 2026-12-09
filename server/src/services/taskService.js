@@ -3,6 +3,7 @@ import mongoose from "mongoose";
 import Task from "../models/Task.js";
 import Comment from "../models/Comment.js";
 import User from "../models/User.js";
+import Project from "../models/Project.js";
 import ProjectMember from "../models/ProjectMember.js";
 
 import ApiError from "../utils/ApiError.js";
@@ -10,7 +11,52 @@ import ApiError from "../utils/ApiError.js";
 import { TASK_STATUS } from "../constants/taskConstants.js";
 
 // ========================================
-// VERIFY TASK ASSIGNEE
+// 1. HELPER FUNCTIONS
+// ========================================
+
+const canManageTasks = (role) => {
+  return ["owner", "manager"].includes(role);
+};
+
+const sameId = (firstId, secondId) => {
+  return String(firstId) === String(secondId);
+};
+
+const ensureProjectEditable = (project) => {
+  if (project.status === "archived") {
+    throw new ApiError(400, "Cannot modify tasks in an archived project");
+  }
+};
+
+// ========================================
+// 2. VERIFY PROJECT ACCESS
+// ========================================
+
+export const ensureProjectAccess = async (projectId, userId) => {
+  const project = await Project.findById(projectId);
+
+  if (!project) {
+    throw new ApiError(404, "Project not found");
+  }
+
+  const membership = await ProjectMember.findOne({
+    projectId,
+    userId,
+  });
+
+  if (!membership) {
+    throw new ApiError(404, "Project not found");
+  }
+
+  return {
+    project,
+    membership,
+    role: membership.role,
+  };
+};
+
+// ========================================
+// 3. VERIFY TASK ASSIGNEE
 // ========================================
 
 export const validateTaskAssignee = async (projectId, userId) => {
@@ -38,30 +84,59 @@ export const validateTaskAssignee = async (projectId, userId) => {
 };
 
 // ========================================
-// CREATE TASK
+// 4. CREATE TASK
 // ========================================
 
 export const createTaskService = async (projectId, userId, taskData) => {
+  const { project, role } = await ensureProjectAccess(projectId, userId);
+
+  if (!canManageTasks(role)) {
+    throw new ApiError(403, "You do not have permission to create tasks");
+  }
+
+  ensureProjectEditable(project);
+
   await validateTaskAssignee(projectId, taskData.assignedTo);
 
+  const status = taskData.status ?? TASK_STATUS.TODO;
+
   const task = await Task.create({
-    ...taskData,
+    title: taskData.title,
+    description: taskData.description,
+    assignedTo: taskData.assignedTo,
+    priority: taskData.priority,
+    dueDate: taskData.dueDate,
+
     projectId,
     createdBy: userId,
-    status: TASK_STATUS.TODO,
+
+    status,
+
+    completedAt: status === TASK_STATUS.COMPLETED ? new Date() : null,
   });
 
-  return task;
+  return task.populate([
+    {
+      path: "assignedTo",
+      select: "name email avatar",
+    },
+    {
+      path: "createdBy",
+      select: "name email avatar",
+    },
+  ]);
 };
 
 // ========================================
-// BUILD TASK FILTERS
+// 5. BUILD TASK FILTERS
 // ========================================
 
-export const buildTaskFilter = (query, currentUserId) => {
+export const buildTaskFilter = (query = {}, currentUserId) => {
   const filter = {};
 
   const { search, status, priority, assignedTo, overdue } = query;
+
+  // Search by title or description
 
   if (search) {
     const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -82,15 +157,25 @@ export const buildTaskFilter = (query, currentUserId) => {
     ];
   }
 
+  // Status filter
+
   if (status) {
     filter.status = status;
   }
+
+  // Priority filter
 
   if (priority) {
     filter.priority = priority;
   }
 
+  // Assigned user filter
+
   if (assignedTo === "me") {
+    if (!currentUserId) {
+      throw new ApiError(400, "Current user is required");
+    }
+
     filter.assignedTo = currentUserId;
   } else if (assignedTo === "unassigned") {
     filter.assignedTo = null;
@@ -98,21 +183,24 @@ export const buildTaskFilter = (query, currentUserId) => {
     filter.assignedTo = assignedTo;
   }
 
+  // Overdue filter
+
   const overdueCondition = {
     dueDate: {
       $ne: null,
       $lt: new Date(),
     },
+
     status: {
       $ne: TASK_STATUS.COMPLETED,
     },
   };
 
-  if (overdue === "true") {
+  if (overdue === true || overdue === "true") {
     filter.$and = [overdueCondition];
   }
 
-  if (overdue === "false") {
+  if (overdue === false || overdue === "false") {
     filter.$nor = [overdueCondition];
   }
 
@@ -120,33 +208,33 @@ export const buildTaskFilter = (query, currentUserId) => {
 };
 
 // ========================================
-// GET TASKS WITH PAGINATION
+// 6. TASK SORTING
 // ========================================
 
-export const getTasksService = async (filter, query) => {
-  const { page, limit, sort } = query;
+const getTaskSort = (query = {}) => {
+  const allowedFields = ["createdAt", "updatedAt", "dueDate", "title"];
 
-  const sortOptions = {
-    newest: {
-      createdAt: -1,
-      _id: -1,
-    },
+  const sortBy = allowedFields.includes(query.sortBy)
+    ? query.sortBy
+    : "createdAt";
 
-    oldest: {
-      createdAt: 1,
-      _id: 1,
-    },
+  const sortOrder = query.sortOrder === "asc" ? 1 : -1;
 
-    "due-date": {
-      dueDate: 1,
-      _id: 1,
-    },
-
-    title: {
-      title: 1,
-      _id: 1,
-    },
+  return {
+    [sortBy]: sortOrder,
+    _id: sortOrder,
   };
+};
+
+// ========================================
+// 7. GET TASKS WITH PAGINATION
+// Internal helper — use authorized wrappers
+// ========================================
+
+const getTasksService = async (filter, query = {}) => {
+  const { page = 1, limit = 10 } = query;
+
+  const sort = getTaskSort(query);
 
   const skip = (page - 1) * limit;
 
@@ -155,7 +243,7 @@ export const getTasksService = async (filter, query) => {
       .populate("assignedTo", "name email avatar")
       .populate("createdBy", "name email avatar")
       .populate("projectId", "name status")
-      .sort(sortOptions[sort])
+      .sort(sort)
       .skip(skip)
       .limit(limit)
       .lean(),
@@ -190,28 +278,162 @@ export const getTasksService = async (filter, query) => {
 };
 
 // ========================================
-// UPDATE TASK STATUS
+// 8. GET ALL PROJECT TASKS
 // ========================================
 
-export const updateTaskStatusService = async (task, newStatus) => {
-  task.status = newStatus;
+export const getProjectTasksService = async (projectId, userId, query = {}) => {
+  await ensureProjectAccess(projectId, userId);
 
-  if (newStatus === TASK_STATUS.COMPLETED) {
-    task.completedAt = task.completedAt || new Date();
-  } else {
-    task.completedAt = null;
+  const filter = {
+    ...buildTaskFilter(query, userId),
+    projectId,
+  };
+
+  return getTasksService(filter, query);
+};
+
+// ========================================
+// 9. GET SINGLE TASK
+// ========================================
+
+export const getTaskByIdService = async (projectId, taskId, userId) => {
+  await ensureProjectAccess(projectId, userId);
+
+  const task = await Task.findOne({
+    _id: taskId,
+    projectId,
+  })
+    .populate("assignedTo", "name email avatar")
+    .populate("createdBy", "name email avatar")
+    .populate("projectId", "name status");
+
+  if (!task) {
+    throw new ApiError(404, "Task not found");
   }
-
-  await task.save();
 
   return task;
 };
 
 // ========================================
-// DELETE TASK AND RELATED COMMENTS
+// 10. UPDATE TASK
 // ========================================
 
-export const deleteTaskService = async (taskId, projectId) => {
+export const updateTaskService = async (
+  projectId,
+  taskId,
+  userId,
+  taskData,
+) => {
+  const { project, role } = await ensureProjectAccess(projectId, userId);
+
+  ensureProjectEditable(project);
+
+  const task = await Task.findOne({
+    _id: taskId,
+    projectId,
+  });
+
+  if (!task) {
+    throw new ApiError(404, "Task not found");
+  }
+
+  const isManager = canManageTasks(role);
+
+  const isAssignee = Boolean(
+    task.assignedTo && sameId(task.assignedTo, userId),
+  );
+
+  // Members can only update their assigned
+  // task's status.
+
+  if (!isManager) {
+    if (!isAssignee) {
+      throw new ApiError(403, "You can only update your assigned tasks");
+    }
+
+    const allowedFields = ["status"];
+
+    const invalidField = Object.keys(taskData).some(
+      (field) => !allowedFields.includes(field),
+    );
+
+    if (invalidField) {
+      throw new ApiError(403, "Members can only update task status");
+    }
+  }
+
+  // Update task assignment
+
+  if (taskData.assignedTo !== undefined) {
+    await validateTaskAssignee(projectId, taskData.assignedTo);
+
+    task.assignedTo = taskData.assignedTo;
+  }
+
+  // Update allowed fields
+
+  const editableFields = ["title", "description", "priority", "dueDate"];
+
+  for (const field of editableFields) {
+    if (taskData[field] !== undefined) {
+      task[field] = taskData[field];
+    }
+  }
+
+  // Update status and completion timestamp
+
+  if (taskData.status !== undefined) {
+    task.status = taskData.status;
+
+    if (taskData.status === TASK_STATUS.COMPLETED) {
+      task.completedAt = task.completedAt || new Date();
+    } else {
+      task.completedAt = null;
+    }
+  }
+
+  await task.save();
+
+  return task.populate([
+    {
+      path: "assignedTo",
+      select: "name email avatar",
+    },
+    {
+      path: "createdBy",
+      select: "name email avatar",
+    },
+  ]);
+};
+
+// ========================================
+// 11. UPDATE TASK STATUS
+// ========================================
+
+export const updateTaskStatusService = async (
+  projectId,
+  taskId,
+  userId,
+  newStatus,
+) => {
+  return updateTaskService(projectId, taskId, userId, {
+    status: newStatus,
+  });
+};
+
+// ========================================
+// 12. DELETE TASK AND RELATED COMMENTS
+// ========================================
+
+export const deleteTaskService = async (taskId, projectId, userId) => {
+  const { project, role } = await ensureProjectAccess(projectId, userId);
+
+  if (!canManageTasks(role)) {
+    throw new ApiError(403, "You do not have permission to delete tasks");
+  }
+
+  ensureProjectEditable(project);
+
   const session = await mongoose.startSession();
 
   try {
@@ -225,16 +447,54 @@ export const deleteTaskService = async (taskId, projectId) => {
         throw new ApiError(404, "Task not found");
       }
 
+      // Delete related comments
+
       await Comment.deleteMany({
         taskId: task._id,
       }).session(session);
+
+      // Delete task
 
       await Task.deleteOne({
         _id: task._id,
         projectId,
       }).session(session);
     });
+
+    return {
+      taskId,
+    };
   } finally {
     await session.endSession();
   }
+};
+
+// ========================================
+// 13. GET MY ASSIGNED TASKS
+// ========================================
+
+export const getMyTasksService = async (userId, query = {}) => {
+  const memberships = await ProjectMember.find({
+    userId,
+  })
+    .select("projectId")
+    .lean();
+
+  const projectIds = memberships.map((membership) => membership.projectId);
+
+  // My Tasks always belongs to current user
+
+  const { assignedTo: ignoredAssignment, ...myTaskQuery } = query;
+
+  const filter = {
+    ...buildTaskFilter(myTaskQuery, userId),
+
+    assignedTo: userId,
+
+    projectId: {
+      $in: projectIds,
+    },
+  };
+
+  return getTasksService(filter, query);
 };
