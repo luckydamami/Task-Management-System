@@ -1,5 +1,4 @@
 import express from "express";
-
 import {
   createTask,
   getTasks,
@@ -11,20 +10,14 @@ import {
   getMyTasks,
   getTaskStatistics,
 } from "../controllers/taskController.js";
-
 import { protect } from "../middleware/authMiddleware.js";
-
 import { requireProjectMember } from "../middleware/projectMiddleware.js";
-
 import { requirePermission } from "../middleware/authorizeMiddleware.js";
-
 import {
   requireProjectTask,
   canUpdateTaskStatus,
 } from "../middleware/taskMiddleware.js";
-
 import validate, { validateQuery } from "../middleware/validateMiddleware.js";
-
 import {
   createTaskSchema,
   updateTaskSchema,
@@ -33,7 +26,6 @@ import {
   taskQuerySchema,
   myTaskQuerySchema,
 } from "../validators/taskValidator.js";
-
 import { PERMISSIONS } from "../constants/permissions.js";
 
 // Project-specific task routes

@@ -1,11 +1,8 @@
 import Task from "../models/Task.js";
 import ProjectMember from "../models/ProjectMember.js";
-
 import ApiError from "../utils/ApiError.js";
 import asyncHandler from "../utils/asyncHandler.js";
-
 import { TASK_STATUS } from "../constants/taskConstants.js";
-
 import {
   createTaskService,
   validateTaskAssignee,
@@ -227,7 +224,6 @@ export const getMyTasks = asyncHandler(async (req, res) => {
 
 export const getTaskStatistics = asyncHandler(async (req, res) => {
   const projectId = req.project._id;
-
   const [result] = await Task.aggregate([
     {
       $match: {
