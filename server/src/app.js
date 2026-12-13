@@ -7,6 +7,8 @@ import taskRoutes, { myTaskRouter } from "./routes/taskRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import ApiError from "./utils/ApiError.js";
+import memberRoutes from "./routes/memberRoutes.js";
+import commentRoutes from "./routes/commentRoutes.js";
 
 const app = express();
 
@@ -69,8 +71,14 @@ app.use("/api/auth", authRoutes);
 // Project routes
 app.use("/api/projects", projectRoutes);
 
+// Project member routes
+app.use("/api/projects/:projectId/members", memberRoutes);
+
 // My assigned tasks routes
 app.use("/api/tasks", myTaskRouter);
+
+// Task comment routes
+app.use("/api/projects/:projectId/tasks/:taskId/comments", commentRoutes);
 
 // Invalid route handler
 app.use(notFound);
