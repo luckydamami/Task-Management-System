@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { ROLES } from "../constants/roles.js";
+
 const projectMemberSchema = new mongoose.Schema(
   {
     projectId: {
@@ -16,8 +18,8 @@ const projectMemberSchema = new mongoose.Schema(
 
     role: {
       type: String,
-      enum: ["owner", "manager", "member"],
-      default: "member",
+      enum: Object.values(ROLES),
+      default: ROLES.MEMBER,
     },
 
     joinedAt: {
