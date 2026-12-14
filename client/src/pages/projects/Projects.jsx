@@ -7,6 +7,9 @@ import Button from "../../components/ui/Button.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
+import { removeProjectComments } from "../../features/comments/commentSlice.js";
+import { removeProjectMembers } from "../../features/members/memberSlice.js";
+import { removeTask } from "../../features/tasks/taskSlice.js";
 
 import ProjectCard from "../../components/projects/ProjectCard.jsx";
 import ProjectForm from "../../components/projects/ProjectForm.jsx";
@@ -24,6 +27,7 @@ function Projects() {
   const dispatch = useDispatch();
 
   const projects = useSelector((state) => state.projects.projects);
+  const allTasks = useSelector((state) => state.tasks.tasks);
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -111,7 +115,23 @@ function Projects() {
   const handleDelete = () => {
     if (!deletingProject) return;
 
-    dispatch(removeProject(deletingProject._id));
+    const projectId = deletingProject._id;
+
+    // Remove project comments
+    dispatch(removeProjectComments(projectId));
+
+    // Remove project tasks
+    allTasks
+      .filter((task) => task.projectId === projectId)
+      .forEach((task) => {
+        dispatch(removeTask(task._id));
+      });
+
+    // Remove project memberships
+    dispatch(removeProjectMembers(projectId));
+
+    // Remove project
+    dispatch(removeProject(projectId));
 
     setPage(currentPage);
     setDeletingProject(null);

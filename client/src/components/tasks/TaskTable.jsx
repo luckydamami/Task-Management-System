@@ -1,4 +1,4 @@
-import { Pencil, Trash2, CalendarDays } from "lucide-react";
+import { Pencil, Trash2, CalendarDays, Eye } from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
 
@@ -25,6 +25,7 @@ function TaskTable({
   onEdit,
   onDelete,
   onStatusChange,
+  onView,
   readOnly = false,
 }) {
   return (
@@ -138,6 +139,14 @@ function TaskTable({
                 {/* Actions */}
                 <td className="px-4 py-4">
                   <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={`View ${task.title}`}
+                      onClick={() => onView(task)}
+                      className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary"
+                    >
+                      <Eye size={17} />
+                    </button>
                     <button
                       type="button"
                       disabled={readOnly}

@@ -7,13 +7,13 @@ import {
   FolderKanban,
   ListTodo,
   CircleCheck,
-  Users,
   CalendarDays,
 } from "lucide-react";
 
 import Card from "../../components/ui/Card.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
+import ProjectMembers from "../../components/members/ProjectMembers.jsx";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
 import ProjectTasks from "../../components/tasks/ProjectTasks.jsx";
@@ -165,13 +165,7 @@ function ProjectDetails() {
 
       {/* Team Members */}
       {activeTab === "members" && (
-        <Card>
-          <EmptyState
-            icon={Users}
-            title="Team Members"
-            description="Team management UI will be implemented in Step 8.10."
-          />
-        </Card>
+        <ProjectMembers key={projectId} projectId={projectId} />
       )}
     </div>
   );
