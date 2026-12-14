@@ -21,6 +21,42 @@ const taskSlice = createSlice({
       state.tasks = action.payload;
     },
 
+    addTask: (state, action) => {
+      state.tasks.unshift(action.payload);
+    },
+
+    updateTask: (state, action) => {
+      const index = state.tasks.findIndex(
+        (task) => task._id === action.payload._id,
+      );
+
+      if (index !== -1) {
+        state.tasks[index] = {
+          ...state.tasks[index],
+          ...action.payload,
+        };
+      }
+
+      if (state.selectedTask?._id === action.payload._id) {
+        state.selectedTask = {
+          ...state.selectedTask,
+          ...action.payload,
+        };
+      }
+    },
+
+    removeTask: (state, action) => {
+      state.tasks = state.tasks.filter((task) => task._id !== action.payload);
+
+      state.myTasks = state.myTasks.filter(
+        (task) => task._id !== action.payload,
+      );
+
+      if (state.selectedTask?._id === action.payload) {
+        state.selectedTask = null;
+      }
+    },
+
     setMyTasks: (state, action) => {
       state.myTasks = action.payload;
     },
@@ -60,6 +96,9 @@ const taskSlice = createSlice({
 
 export const {
   setTasks,
+  addTask,
+  updateTask,
+  removeTask,
   setMyTasks,
   setSelectedTask,
   setTaskStatistics,

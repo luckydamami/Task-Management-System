@@ -16,7 +16,7 @@ import Badge from "../../components/ui/Badge.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
-
+import ProjectTasks from "../../components/tasks/ProjectTasks.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
 import { PROJECT_STATUS_VARIANTS } from "../../constants/projectConstants.js";
@@ -160,13 +160,7 @@ function ProjectDetails() {
 
       {/* Tasks */}
       {activeTab === "tasks" && (
-        <Card>
-          <EmptyState
-            icon={ListTodo}
-            title="Project Tasks"
-            description="Task management UI will be implemented in Step 8.9."
-          />
-        </Card>
+        <ProjectTasks key={projectId} projectId={projectId} />
       )}
 
       {/* Team Members */}
