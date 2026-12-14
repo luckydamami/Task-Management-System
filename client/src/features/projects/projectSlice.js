@@ -22,6 +22,43 @@ const projectSlice = createSlice({
       state.selectedProject = action.payload;
     },
 
+    // Create Project
+    addProject: (state, action) => {
+      state.projects.unshift(action.payload);
+    },
+
+    // Update Project
+    updateProject: (state, action) => {
+      const index = state.projects.findIndex(
+        (project) => project._id === action.payload._id,
+      );
+
+      if (index !== -1) {
+        state.projects[index] = {
+          ...state.projects[index],
+          ...action.payload,
+        };
+      }
+
+      if (state.selectedProject?._id === action.payload._id) {
+        state.selectedProject = {
+          ...state.selectedProject,
+          ...action.payload,
+        };
+      }
+    },
+
+    // Delete Project
+    removeProject: (state, action) => {
+      state.projects = state.projects.filter(
+        (project) => project._id !== action.payload,
+      );
+
+      if (state.selectedProject?._id === action.payload) {
+        state.selectedProject = null;
+      }
+    },
+
     setProjectPagination: (state, action) => {
       state.pagination = action.payload;
     },
@@ -46,6 +83,9 @@ const projectSlice = createSlice({
 export const {
   setProjects,
   setSelectedProject,
+  addProject,
+  updateProject,
+  removeProject,
   setProjectPagination,
   setProjectLoading,
   setProjectError,

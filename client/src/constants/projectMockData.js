@@ -1,0 +1,38 @@
+export const projectMockData = [
+  {
+    _id: "1",
+    name: "E-commerce Platform",
+    description: "Build a full-stack online shopping platform.",
+    status: "in-progress",
+    totalTasks: 12,
+    completedTasks: 9,
+    createdAt: "2026-12-01T10:00:00.000Z",
+  },
+  {
+    _id: "2",
+    name: "TaskFlow Application",
+    description: "Project and team management application.",
+    status: "in-progress",
+    totalTasks: 12,
+    completedTasks: 6,
+    createdAt: "2026-12-02T10:00:00.000Z",
+  },
+  {
+    _id: "3",
+    name: "Portfolio Website",
+    description: "Professional developer portfolio website.",
+    status: "completed",
+    totalTasks: 4,
+    completedTasks: 4,
+    createdAt: "2026-12-03T10:00:00.000Z",
+  },
+  {
+    _id: "4",
+    name: "Analytics Dashboard",
+    description: "Business analytics and reporting platform.",
+    status: "in-progress",
+    totalTasks: 20,
+    completedTasks: 5,
+    createdAt: "2026-12-04T10:00:00.000Z",
+  },
+];
