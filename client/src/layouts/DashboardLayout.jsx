@@ -33,7 +33,7 @@ function DashboardLayout() {
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
-        <main className="p-4 md:p-6 lg:p-8">
+        <main className="w-full min-w-0 p-3 sm:p-4 md:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
