@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import { Plus, ListTodo, AlertTriangle } from "lucide-react";
-
 import Button from "../ui/Button.jsx";
 import Modal from "../ui/Modal.jsx";
+import TaskDetails from "./TaskDetails.jsx";
+import { removeTaskComments } from "../../features/comments/commentSlice.js";
 import EmptyState from "../ui/EmptyState.jsx";
 import Pagination from "../ui/Pagination.jsx";
 
@@ -22,12 +22,14 @@ import { updateProject } from "../../features/projects/projectSlice.js";
 
 import { TASK_STATUS, TASK_PAGE_SIZE } from "../../constants/taskConstants.js";
 
-import { mockMembers } from "../../constants/taskMockData.js";
-
 function ProjectTasks({ projectId }) {
   const dispatch = useDispatch();
 
   const allTasks = useSelector((state) => state.tasks.tasks);
+  const members = useSelector((state) => state.members.members);
+  const projectMembers = members
+    .filter((member) => member.projectId === projectId)
+    .map(({ userId, name }) => ({ _id: userId, name }));
 
   const project = useSelector((state) =>
     state.projects.projects.find((item) => item._id === projectId),
@@ -38,6 +40,7 @@ function ProjectTasks({ projectId }) {
   const isArchived = project?.status === "archived";
 
   const [search, setSearch] = useState("");
+  const [viewingTaskId, setViewingTaskId] = useState(null);
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
   const [page, setPage] = useState(1);
@@ -193,8 +196,13 @@ function ProjectTasks({ projectId }) {
   const handleDelete = () => {
     if (!deletingTask || isArchived) return;
 
+    // Remove task comments
+    dispatch(removeTaskComments(deletingTask._id));
+
+    // Remove task
     dispatch(removeTask(deletingTask._id));
 
+    // Update project statistics
     syncProjectStats(
       projectTasks.filter((task) => task._id !== deletingTask._id),
     );
@@ -282,10 +290,11 @@ function ProjectTasks({ projectId }) {
         <>
           <TaskTable
             tasks={paginatedTasks}
-            members={mockMembers}
+            members={projectMembers}
             onEdit={handleEdit}
             onDelete={setDeletingTask}
             onStatusChange={handleStatusChange}
+            onView={(task) => setViewingTaskId(task._id)}
             readOnly={isArchived}
           />
 
@@ -309,7 +318,7 @@ function ProjectTasks({ projectId }) {
           <TaskForm
             key={editingTask?._id || "new"}
             task={editingTask}
-            members={mockMembers}
+            members={projectMembers}
             onSubmit={handleSubmit}
             onCancel={closeForm}
           />
@@ -344,6 +353,21 @@ function ProjectTasks({ projectId }) {
             </Button>
           </div>
         </div>
+      </Modal>
+      {/* Task Details Modal */}
+      <Modal
+        isOpen={Boolean(viewingTaskId)}
+        onClose={() => setViewingTaskId(null)}
+        title="Task Details"
+        size="xl"
+      >
+        {viewingTaskId && (
+          <TaskDetails
+            key={viewingTaskId}
+            projectId={projectId}
+            taskId={viewingTaskId}
+          />
+        )}
       </Modal>
     </div>
   );

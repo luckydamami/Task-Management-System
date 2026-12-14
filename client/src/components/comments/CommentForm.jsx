@@ -1,0 +1,73 @@
+import { useId } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Send } from "lucide-react";
+
+import Button from "../ui/Button.jsx";
+
+import { commentSchema } from "../../features/comments/commentValidation.js";
+
+function CommentForm({ comment, onSubmit, onCancel }) {
+  const inputId = useId();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(commentSchema),
+
+    defaultValues: {
+      content: comment?.content || "",
+    },
+  });
+
+  const submitForm = async (data) => {
+    await onSubmit(data);
+
+    if (!comment) {
+      reset();
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit(submitForm)} className="space-y-3" noValidate>
+      <label htmlFor={inputId} className="sr-only">
+        Comment
+      </label>
+
+      <textarea
+        id={inputId}
+        rows={3}
+        placeholder="Write a comment..."
+        aria-invalid={Boolean(errors.content)}
+        aria-describedby={errors.content ? `${inputId}-error` : undefined}
+        className="w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100"
+        {...register("content")}
+      />
+
+      {errors.content && (
+        <p id={`${inputId}-error`} className="text-xs text-danger">
+          {errors.content.message}
+        </p>
+      )}
+
+      <div className="flex justify-end gap-2">
+        {comment && (
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+
+        <Button type="submit" size="sm" loading={isSubmitting}>
+          {!comment && <Send size={15} />}
+
+          {comment ? "Save Changes" : "Post Comment"}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+export default CommentForm;
