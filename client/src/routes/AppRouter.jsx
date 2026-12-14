@@ -16,6 +16,7 @@ import ProjectDetails from "../pages/projects/ProjectDetails.jsx";
 
 import MyTasks from "../pages/tasks/MyTasks.jsx";
 import NotFound from "../pages/NotFound.jsx";
+import { useSelector } from "react-redux";
 
 import { ROUTES } from "../constants/routes.js";
 
@@ -23,7 +24,7 @@ function AppRouter() {
   // Temporary authentication state for routing tests.
   // Replace with Redux authentication state in Step 8.4.
 
-  const isAuthenticated = false;
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
   return (
     <Routes>
