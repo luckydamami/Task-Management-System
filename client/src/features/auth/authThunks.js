@@ -73,3 +73,42 @@ export const logoutUser = createAsyncThunk(
     }
   },
 );
+
+// Restore authenticated session
+export const restoreSession = createAsyncThunk(
+  "auth/restoreSession",
+
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await getMeApi();
+
+      const user = response.data?.user || response.data || response.user;
+
+      if (!user || !(user._id || user.id)) {
+        throw new Error("Invalid user response from server.");
+      }
+
+      return {
+        _id: user._id || user.id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+        role: user.role,
+      };
+    } catch (error) {
+      // No valid authentication session
+      if (error.response?.status === 401) {
+        return null;
+      }
+
+      // Network or server error
+      return rejectWithValue(getApiErrorMessage(error));
+    }
+  },
+
+  {
+    condition: (_, { getState }) => {
+      return !getState().auth.initializing;
+    },
+  },
+);

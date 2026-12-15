@@ -1,11 +1,13 @@
 import { Toaster } from "react-hot-toast";
-
 import AppRouter from "./routes/AppRouter.jsx";
+import AuthInitializer from "./components/common/AuthInitializer.jsx";
 
 function App() {
   return (
     <>
-      <AppRouter />
+      <AuthInitializer>
+        <AppRouter />
+      </AuthInitializer>
 
       <Toaster
         position="top-right"
