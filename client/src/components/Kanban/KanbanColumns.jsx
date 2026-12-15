@@ -1,14 +1,38 @@
+import { useDroppable } from "@dnd-kit/core";
 import { Inbox } from "lucide-react";
 
 import KanbanTaskCard from "./KanbanTaskCard.jsx";
 
-function KanbanColumn({ column, tasks = [], members = [], onView }) {
+function KanbanColumn({
+  column,
+  tasks = [],
+  members = [],
+  onView,
+  canDragTask,
+  disabled = false,
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: column.id,
+
+    data: {
+      type: "column",
+      status: column.id,
+    },
+
+    disabled,
+  });
+
   return (
     <section
+      ref={setNodeRef}
       aria-label={column.title}
-      className="min-h-[450px] min-w-0 rounded-xl border border-slate-200 bg-slate-100 p-3"
+      className={`min-h-[450px] min-w-0 rounded-xl border p-3 transition-colors ${
+        isOver
+          ? "border-primary bg-indigo-50 ring-2 ring-indigo-200"
+          : "border-slate-200 bg-slate-100"
+      }`}
     >
-      {/* Column Color Indicator */}
+      {/* Column Color */}
       <div className={`mb-4 h-1 rounded-full ${column.color}`} />
 
       {/* Column Header */}
@@ -21,7 +45,7 @@ function KanbanColumn({ column, tasks = [], members = [], onView }) {
           </h3>
         </div>
 
-        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
+        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">
           {tasks.length}
         </span>
       </div>
@@ -34,6 +58,7 @@ function KanbanColumn({ column, tasks = [], members = [], onView }) {
             task={task}
             members={members}
             onView={onView}
+            disabled={disabled || !canDragTask(task)}
           />
         ))}
 
@@ -42,7 +67,9 @@ function KanbanColumn({ column, tasks = [], members = [], onView }) {
           <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-4">
             <Inbox size={25} className="text-slate-400" />
 
-            <p className="text-xs font-medium text-slate-500">No tasks</p>
+            <p className="text-xs font-medium text-slate-500">
+              {isOver ? "Drop task here" : "No tasks"}
+            </p>
           </div>
         )}
       </div>

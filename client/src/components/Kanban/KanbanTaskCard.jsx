@@ -1,3 +1,5 @@
+import { useDraggable } from "@dnd-kit/core";
+
 import { GripVertical, CalendarDays, Eye, UserRound } from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
@@ -6,26 +8,33 @@ import { TASK_PRIORITY_VARIANTS } from "../../constants/taskConstants.js";
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
 
-function KanbanTaskCard({ task, members = [], onView }) {
+// Presentational component
+export function TaskCardContent({
+  task,
+  members = [],
+  onView,
+  dragHandle,
+  isOverlay = false,
+}) {
   const assignee = members.find((member) => member.userId === task.assignedTo);
 
   const overdue = isTaskOverdue(task);
 
   return (
-    <article className="min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md">
+    <article
+      className={`min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 ${
+        isOverlay
+          ? "cursor-grabbing shadow-xl ring-2 ring-primary"
+          : "shadow-sm hover:shadow-md"
+      }`}
+    >
       {/* Priority and Drag Handle */}
       <div className="flex items-center justify-between gap-2">
         <Badge variant={TASK_PRIORITY_VARIANTS[task.priority]}>
           <span className="capitalize">{task.priority}</span>
         </Badge>
 
-        {/* Drag functionality will be added in Step 9.3 */}
-        <span
-          className="text-slate-300"
-          title="Drag and drop coming in Step 9.3"
-        >
-          <GripVertical size={18} />
-        </span>
+        {dragHandle}
       </div>
 
       {/* Task Information */}
@@ -76,16 +85,58 @@ function KanbanTaskCard({ task, members = [], onView }) {
           )}
         </div>
 
-        <button
-          type="button"
-          aria-label={`View ${task.title}`}
-          onClick={() => onView(task)}
-          className="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary"
-        >
-          <Eye size={17} />
-        </button>
+        {!isOverlay && (
+          <button
+            type="button"
+            aria-label={`View ${task.title}`}
+            onClick={() => onView(task)}
+            className="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary"
+          >
+            <Eye size={17} />
+          </button>
+        )}
       </div>
     </article>
+  );
+}
+
+// Draggable component
+function KanbanTaskCard({ task, members = [], onView, disabled = false }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } =
+    useDraggable({
+      id: task._id,
+
+      data: {
+        type: "task",
+        taskId: task._id,
+        status: task.status,
+        projectId: task.projectId,
+      },
+
+      disabled,
+    });
+
+  return (
+    <div ref={setNodeRef} className={isDragging ? "opacity-30" : ""}>
+      <TaskCardContent
+        task={task}
+        members={members}
+        onView={onView}
+        dragHandle={
+          <button
+            type="button"
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            disabled={disabled}
+            aria-label={`Drag ${task.title}`}
+            className="touch-none cursor-grab rounded-md p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <GripVertical size={18} />
+          </button>
+        }
+      />
+    </div>
   );
 }
 
