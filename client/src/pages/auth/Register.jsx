@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,16 +7,20 @@ import Input from "../../components/ui/Input.jsx";
 import Button from "../../components/ui/Button.jsx";
 import PasswordInput from "../../components/ui/PasswordInput.jsx";
 
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+
+import { registerUser } from "../../features/auth/authThunks.js";
+
 import { registerSchema } from "../../features/auth/authValidation.js";
 import { ROUTES } from "../../constants/routes.js";
 
 function Register() {
-  const [message, setMessage] = useState("");
-
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
 
@@ -29,9 +32,29 @@ function Register() {
     },
   });
 
-  const onSubmit = () => {
-    // Backend integration will be implemented in Step 10.
-    setMessage("Validation successful. API integration pending.");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const loading = useSelector((state) => state.auth.loading);
+
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(
+        registerUser({
+          name: data.name,
+          email: data.email,
+          password: data.password,
+        }),
+      ).unwrap();
+
+      toast.success("Account created successfully. Please sign in.");
+
+      navigate(ROUTES.LOGIN, {
+        replace: true,
+      });
+    } catch (error) {
+      toast.error(typeof error === "string" ? error : "Registration failed");
+    }
   };
 
   return (
@@ -70,15 +93,14 @@ function Register() {
           {...register("confirmPassword")}
         />
 
-        <Button type="submit" loading={isSubmitting} className="w-full">
-          Create Account
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? "Creating account..." : "Create Account"}
         </Button>
-
-        {message && (
-          <p role="status" className="text-sm text-primary">
-            {message}
-          </p>
-        )}
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-500">

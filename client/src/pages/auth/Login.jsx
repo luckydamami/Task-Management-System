@@ -1,7 +1,12 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
+
+import { loginUser } from "../../features/auth/authThunks.js";
 
 import Card from "../../components/ui/Card.jsx";
 import Input from "../../components/ui/Input.jsx";
@@ -12,12 +17,15 @@ import { loginSchema } from "../../features/auth/authValidation.js";
 import { ROUTES } from "../../constants/routes.js";
 
 function Login() {
-  const [message, setMessage] = useState("");
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const loading = useSelector((state) => state.auth.loading);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
 
@@ -27,9 +35,23 @@ function Login() {
     },
   });
 
-  const onSubmit = () => {
-    // Backend integration will be implemented in Step 10.
-    setMessage("Validation successful. API integration pending.");
+  const onSubmit = async (data) => {
+    try {
+      await dispatch(
+        loginUser({
+          email: data.email,
+          password: data.password,
+        }),
+      ).unwrap();
+
+      toast.success("Login successful");
+
+      navigate(ROUTES.DASHBOARD, {
+        replace: true,
+      });
+    } catch (error) {
+      toast.error(typeof error === "string" ? error : "Login failed");
+    }
   };
 
   return (
@@ -52,15 +74,14 @@ function Login() {
           {...register("password")}
         />
 
-        <Button type="submit" loading={isSubmitting} className="w-full">
-          Sign In
+        <Button
+          type="submit"
+          loading={loading}
+          disabled={loading}
+          className="w-full"
+        >
+          {loading ? "Signing in..." : "Sign In"}
         </Button>
-
-        {message && (
-          <p role="status" className="text-sm text-primary">
-            {message}
-          </p>
-        )}
       </form>
 
       <p className="mt-6 text-center text-sm text-slate-500">

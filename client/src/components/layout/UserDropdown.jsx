@@ -3,13 +3,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import { ChevronDown, LogOut } from "lucide-react";
+import toast from "react-hot-toast";
 
-import { clearCredentials } from "../../features/auth/authSlice.js";
-import { resetProjects } from "../../features/projects/projectSlice.js";
-import { resetTasks } from "../../features/tasks/taskSlice.js";
-import { resetMembers } from "../../features/members/memberSlice.js";
-import { resetComments } from "../../features/comments/commentSlice.js";
-
+import { logoutUser } from "../../features/auth/authThunks.js";
 import { ROUTES } from "../../constants/routes.js";
 
 function UserDropdown() {
@@ -22,6 +18,8 @@ function UserDropdown() {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const loading = useSelector((state) => state.auth.loading);
 
   // Close dropdown on outside click or Escape
   useEffect(() => {
@@ -47,17 +45,20 @@ function UserDropdown() {
     };
   }, [isOpen]);
 
-  // Logout and clear Redux state
-  const handleLogout = () => {
-    dispatch(clearCredentials());
-    dispatch(resetProjects());
-    dispatch(resetTasks());
-    dispatch(resetMembers());
-    dispatch(resetComments());
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
 
-    setIsOpen(false);
+      setIsOpen(false);
 
-    navigate(ROUTES.LOGIN, { replace: true });
+      toast.success("Logged out successfully");
+
+      navigate(ROUTES.LOGIN, {
+        replace: true,
+      });
+    } catch (error) {
+      toast.error(typeof error === "string" ? error : "Logout failed");
+    }
   };
 
   return (
@@ -101,10 +102,12 @@ function UserDropdown() {
             <button
               type="button"
               onClick={handleLogout}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger hover:bg-red-50"
+              disabled={loading}
+              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger hover:bg-red-50 disabled:opacity-50"
             >
               <LogOut size={17} />
-              Logout
+
+              {loading ? "Logging out..." : "Logout"}
             </button>
           </div>
         </div>
