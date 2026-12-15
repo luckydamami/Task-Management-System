@@ -14,6 +14,7 @@ import Card from "../../components/ui/Card.jsx";
 import Badge from "../../components/ui/Badge.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import ProjectMembers from "../../components/members/ProjectMembers.jsx";
+import KanbanBoard from "../../components/Kanban/KanbanBoard.jsx";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
 import ProjectTasks from "../../components/tasks/ProjectTasks.jsx";
@@ -24,6 +25,7 @@ import { PROJECT_STATUS_VARIANTS } from "../../constants/projectConstants.js";
 const tabs = [
   { label: "Overview", value: "overview" },
   { label: "Tasks", value: "tasks" },
+  { label: "Board", value: "board" },
   { label: "Team Members", value: "members" },
 ];
 
@@ -161,6 +163,11 @@ function ProjectDetails() {
       {/* Tasks */}
       {activeTab === "tasks" && (
         <ProjectTasks key={projectId} projectId={projectId} />
+      )}
+
+      {/* Kanban Board */}
+      {activeTab === "board" && (
+        <KanbanBoard key={projectId} projectId={projectId} />
       )}
 
       {/* Team Members */}
