@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useSelector } from "react-redux";
 
 import {
   DndContext,
@@ -22,11 +21,11 @@ import { TaskCardContent } from "./KanbanTaskCard.jsx";
 import Modal from "../ui/Modal.jsx";
 import TaskDetails from "../tasks/TaskDetails.jsx";
 
+import useKanban from "../../hooks/useKanban.js";
+
 import { KANBAN_COLUMNS } from "../../constants/kanbanConstants.js";
 
-import { TASK_STATUS } from "../../constants/taskConstants.js";
-
-// Collision detection for pointer and keyboard
+// Collision detection
 const collisionDetection = (args) => {
   if (args.pointerCoordinates) {
     return pointerWithin(args);
@@ -36,56 +35,23 @@ const collisionDetection = (args) => {
 };
 
 function KanbanBoard({ projectId }) {
-  const user = useSelector((state) => state.auth.user);
+  // Retrieve Kanban logic from custom hook
+  const {
+    projectTasks,
+    projectMembers,
+    isArchived,
+    isReadOnly,
+    totalTasks,
+    completedTasks,
+    progress,
+    canDragTask,
+    moveTask,
+  } = useKanban(projectId);
 
-  const allTasks = useSelector((state) => state.tasks.tasks);
-
-  const allMembers = useSelector((state) => state.members.members);
-
-  const project = useSelector((state) =>
-    state.projects.projects.find((item) => item._id === projectId),
-  );
-
-  // Local states
+  // Local UI states
   const [viewingTaskId, setViewingTaskId] = useState(null);
 
   const [activeTaskId, setActiveTaskId] = useState(null);
-
-  // Temporary status updates for Step 9.3
-  const [statusOverrides, setStatusOverrides] = useState({});
-
-  // Project members
-  const projectMembers = allMembers.filter(
-    (member) => member.projectId === projectId,
-  );
-
-  const currentRole = projectMembers.find(
-    (member) => member.userId === user?._id,
-  )?.role;
-
-  const isArchived = project?.status === "archived";
-
-  const isReadOnly = !project || isArchived || !currentRole;
-
-  // Project tasks with temporary status changes
-  const projectTasks = allTasks
-    .filter((task) => task.projectId === projectId)
-    .map((task) => ({
-      ...task,
-
-      status: statusOverrides[task._id] || task.status,
-    }));
-
-  // Basic role-based permission
-  const canDragTask = (task) => {
-    if (isReadOnly) return false;
-
-    if (currentRole === "owner" || currentRole === "manager") {
-      return true;
-    }
-
-    return currentRole === "member" && task.assignedTo === user?._id;
-  };
 
   // Drag sensors
   const sensors = useSensors(
@@ -114,43 +80,27 @@ function KanbanBoard({ projectId }) {
   const handleDragEnd = ({ active, over }) => {
     setActiveTaskId(null);
 
-    // Dropped outside a valid column
+    // Invalid drop
     if (!over) return;
 
-    const task = projectTasks.find((item) => item._id === active.id);
-
-    if (!task || !canDragTask(task)) return;
-
-    const newStatus = over.data.current?.status;
-
-    const isValidStatus = Object.values(TASK_STATUS).includes(newStatus);
-
-    if (!isValidStatus || task.status === newStatus) {
+    // Validate draggable and droppable types
+    if (
+      active.data.current?.type !== "task" ||
+      over.data.current?.type !== "column"
+    ) {
       return;
     }
 
-    // Temporary local update
-    setStatusOverrides((previous) => ({
-      ...previous,
-      [task._id]: newStatus,
-    }));
+    const newStatus = over.data.current?.status;
+
+    // Update Redux state
+    moveTask(active.id, newStatus);
   };
 
   // Drag Cancel
   const handleDragCancel = () => {
     setActiveTaskId(null);
   };
-
-  // Project statistics
-  const totalTasks = projectTasks.length;
-
-  const completedTasks = projectTasks.filter(
-    (task) => task.status === TASK_STATUS.COMPLETED,
-  ).length;
-
-  const progress = totalTasks
-    ? Math.round((completedTasks / totalTasks) * 100)
-    : 0;
 
   return (
     <div className="min-w-0 space-y-5">
