@@ -24,6 +24,11 @@ import TaskDetails from "../tasks/TaskDetails.jsx";
 import useKanban from "../../hooks/useKanban.js";
 
 import { KANBAN_COLUMNS } from "../../constants/kanbanConstants.js";
+import toast from "react-hot-toast";
+import EmptyState from "../ui/EmptyState.jsx";
+import Card from "../ui/Card.jsx";
+
+import { TASK_STATUS_OPTIONS } from "../../constants/taskConstants.js";
 
 // Collision detection
 const collisionDetection = (args) => {
@@ -39,6 +44,8 @@ function KanbanBoard({ projectId }) {
   const {
     projectTasks,
     projectMembers,
+    currentRole,
+    hasAccess,
     isArchived,
     isReadOnly,
     totalTasks,
@@ -76,14 +83,26 @@ function KanbanBoard({ projectId }) {
     setActiveTaskId(task._id);
   };
 
+  const handleMoveTask = (taskId, newStatus) => {
+    const updated = moveTask(taskId, newStatus);
+
+    if (updated) {
+      const label =
+        TASK_STATUS_OPTIONS.find((option) => option.value === newStatus)
+          ?.label || newStatus;
+
+      toast.success(`Task moved to ${label}`);
+    }
+
+    return updated;
+  };
+
   // Drag End
   const handleDragEnd = ({ active, over }) => {
     setActiveTaskId(null);
 
-    // Invalid drop
     if (!over) return;
 
-    // Validate draggable and droppable types
     if (
       active.data.current?.type !== "task" ||
       over.data.current?.type !== "column"
@@ -93,14 +112,25 @@ function KanbanBoard({ projectId }) {
 
     const newStatus = over.data.current?.status;
 
-    // Update Redux state
-    moveTask(active.id, newStatus);
+    handleMoveTask(active.id, newStatus);
   };
 
   // Drag Cancel
   const handleDragCancel = () => {
     setActiveTaskId(null);
   };
+
+  if (!hasAccess) {
+    return (
+      <Card>
+        <EmptyState
+          icon={Lock}
+          title="Access Restricted"
+          description="Only project members can access this board."
+        />
+      </Card>
+    );
+  }
 
   return (
     <div className="min-w-0 space-y-5">
@@ -124,6 +154,22 @@ function KanbanBoard({ projectId }) {
           <span>{totalTasks} Total Tasks</span>
         </div>
       </header>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+        <p className="text-xs text-slate-500">
+          Drag tasks or use the Move To dropdown.
+        </p>
+
+        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium capitalize text-primary">
+          {currentRole}
+        </span>
+      </div>
+
+      {currentRole === "member" && !isArchived && (
+        <p className="text-xs text-slate-500">
+          You can only move tasks assigned to you.
+        </p>
+      )}
 
       {/* Archived Project */}
       {isArchived && (
@@ -168,9 +214,15 @@ function KanbanBoard({ projectId }) {
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
+        accessibility={{
+          screenReaderInstructions: {
+            draggable:
+              "Press Space to pick up a task. Use arrow keys to move it. Press Space to drop or Escape to cancel. You can also use the Move To dropdown.",
+          },
+        }}
       >
-        <div className="w-full min-w-0 overflow-x-auto pb-4">
-          <div className="grid min-w-[1080px] grid-cols-4 gap-4">
+        <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain pb-4">
+          <div className="grid min-w-[1120px] grid-cols-4 gap-3 xl:gap-4">
             {KANBAN_COLUMNS.map((column) => {
               const columnTasks = projectTasks.filter(
                 (task) => task.status === column.id,
@@ -183,6 +235,7 @@ function KanbanBoard({ projectId }) {
                   tasks={columnTasks}
                   members={projectMembers}
                   onView={(task) => setViewingTaskId(task._id)}
+                  onMoveTask={handleMoveTask}
                   canDragTask={canDragTask}
                   disabled={isReadOnly}
                 />

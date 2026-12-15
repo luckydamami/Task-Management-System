@@ -6,6 +6,11 @@ import { updateProject } from "../features/projects/projectSlice.js";
 
 import { TASK_STATUS } from "../constants/taskConstants.js";
 
+import {
+  canAccessProject,
+  canUpdateTaskStatus,
+} from "../utils/taskPermissions.js";
+
 function useKanban(projectId) {
   const dispatch = useDispatch();
 
@@ -19,10 +24,7 @@ function useKanban(projectId) {
     state.projects.projects.find((item) => item._id === projectId),
   );
 
-  // Current project tasks
-  const projectTasks = allTasks.filter((task) => task.projectId === projectId);
-
-  // Current project members
+  // Project members
   const projectMembers = allMembers.filter(
     (member) => member.projectId === projectId,
   );
@@ -32,24 +34,29 @@ function useKanban(projectId) {
     (member) => member.userId === user?._id,
   )?.role;
 
+  const hasAccess = Boolean(
+    user?._id && canAccessProject(project, currentRole),
+  );
+
   const isArchived = project?.status === "archived";
 
-  const isReadOnly = Boolean(!project || isArchived || !currentRole);
+  const isReadOnly = !hasAccess || isArchived;
 
-  // Check task update permission
-  const canDragTask = (task) => {
-    if (isReadOnly || task.projectId !== projectId) {
-      return false;
-    }
+  // Project tasks
+  const projectTasks = hasAccess
+    ? allTasks.filter((task) => task.projectId === projectId)
+    : [];
 
-    if (currentRole === "owner" || currentRole === "manager") {
-      return true;
-    }
+  // Task permission
+  const canDragTask = (task) =>
+    canUpdateTaskStatus({
+      task,
+      project,
+      role: currentRole,
+      userId: user?._id,
+    });
 
-    return currentRole === "member" && task.assignedTo === user?._id;
-  };
-
-  // Calculate project statistics
+  // Project statistics
   const totalTasks = projectTasks.length;
 
   const completedTasks = projectTasks.filter(
@@ -75,31 +82,26 @@ function useKanban(projectId) {
     );
   };
 
-  // Move task to another Kanban column
+  // Move task
   const moveTask = (taskId, newStatus) => {
     const task = projectTasks.find((item) => item._id === taskId);
 
-    // Validate task and permission
     if (!task || !canDragTask(task)) {
       return false;
     }
 
-    // Validate new status
     if (!Object.values(TASK_STATUS).includes(newStatus)) {
       return false;
     }
 
-    // Prevent unnecessary updates
     if (task.status === newStatus) {
       return false;
     }
 
     const timestamp = new Date().toISOString();
 
-    // Prepare updated task
     const updatedTask = {
       ...task,
-
       status: newStatus,
 
       completedAt:
@@ -110,15 +112,12 @@ function useKanban(projectId) {
       updatedAt: timestamp,
     };
 
-    // Update task in Redux
     dispatch(updateTask(updatedTask));
 
-    // Prepare updated project tasks
     const updatedProjectTasks = projectTasks.map((item) =>
       item._id === taskId ? updatedTask : item,
     );
 
-    // Update project statistics in Redux
     syncProjectStats(updatedProjectTasks);
 
     return true;
@@ -129,6 +128,7 @@ function useKanban(projectId) {
     projectTasks,
     projectMembers,
     currentRole,
+    hasAccess,
     isArchived,
     isReadOnly,
     totalTasks,

@@ -1,10 +1,13 @@
 import { useDraggable } from "@dnd-kit/core";
 
-import { GripVertical, CalendarDays, Eye, UserRound } from "lucide-react";
+import { GripVertical, CalendarDays, Eye, UserRound, Lock } from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
 
-import { TASK_PRIORITY_VARIANTS } from "../../constants/taskConstants.js";
+import {
+  TASK_PRIORITY_VARIANTS,
+  TASK_STATUS_OPTIONS,
+} from "../../constants/taskConstants.js";
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
 
@@ -14,6 +17,8 @@ export function TaskCardContent({
   members = [],
   onView,
   dragHandle,
+  onMoveTask,
+  disabled = false,
   isOverlay = false,
 }) {
   const assignee = members.find((member) => member.userId === task.assignedTo);
@@ -22,7 +27,7 @@ export function TaskCardContent({
 
   return (
     <article
-      className={`min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-4 ${
+      className={`min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 ${
         isOverlay
           ? "cursor-grabbing shadow-xl ring-2 ring-primary"
           : "shadow-sm hover:shadow-md"
@@ -61,12 +66,12 @@ export function TaskCardContent({
         {overdue && <Badge variant="danger">Overdue</Badge>}
       </div>
 
-      {/* Assignee and View Details */}
+      {/* Assignee */}
       <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
         <div className="flex min-w-0 items-center gap-2">
           {assignee ? (
             <>
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-primary">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-primary">
                 {assignee.name.charAt(0).toUpperCase()}
               </div>
 
@@ -76,7 +81,7 @@ export function TaskCardContent({
             </>
           ) : (
             <>
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                 <UserRound size={15} />
               </div>
 
@@ -90,18 +95,57 @@ export function TaskCardContent({
             type="button"
             aria-label={`View ${task.title}`}
             onClick={() => onView(task)}
-            className="shrink-0 rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-primary"
           >
             <Eye size={17} />
           </button>
         )}
       </div>
+
+      {/* Accessible status control */}
+      {!isOverlay && (
+        <div className="border-t border-slate-100 pt-3">
+          <label
+            htmlFor={`move-${task._id}`}
+            className="mb-1.5 block text-xs font-medium text-slate-500"
+          >
+            Move To
+          </label>
+
+          <select
+            id={`move-${task._id}`}
+            value={task.status}
+            disabled={disabled}
+            onChange={(event) => onMoveTask(task._id, event.target.value)}
+            className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
+          >
+            {TASK_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          {disabled && (
+            <div className="mt-2 flex items-center gap-1 text-xs text-slate-400">
+              <Lock size={12} />
+              Status update restricted
+            </div>
+          )}
+        </div>
+      )}
     </article>
   );
 }
 
 // Draggable component
-function KanbanTaskCard({ task, members = [], onView, disabled = false }) {
+function KanbanTaskCard({
+  task,
+  members = [],
+  onView,
+  onMoveTask,
+  disabled = false,
+}) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } =
     useDraggable({
       id: task._id,
@@ -122,6 +166,8 @@ function KanbanTaskCard({ task, members = [], onView, disabled = false }) {
         task={task}
         members={members}
         onView={onView}
+        onMoveTask={onMoveTask}
+        disabled={disabled}
         dragHandle={
           <button
             type="button"
@@ -129,10 +175,12 @@ function KanbanTaskCard({ task, members = [], onView, disabled = false }) {
             {...attributes}
             {...listeners}
             disabled={disabled}
-            aria-label={`Drag ${task.title}`}
-            className="touch-none cursor-grab rounded-md p-1 text-slate-400 hover:bg-slate-100 active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40"
+            aria-label={
+              disabled ? "Task movement restricted" : `Drag ${task.title}`
+            }
+            className="flex h-11 w-11 shrink-0 touch-none cursor-grab items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <GripVertical size={18} />
+            {disabled ? <Lock size={17} /> : <GripVertical size={18} />}
           </button>
         }
       />

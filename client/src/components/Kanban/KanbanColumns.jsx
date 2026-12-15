@@ -8,6 +8,7 @@ function KanbanColumn({
   tasks = [],
   members = [],
   onView,
+  onMoveTask,
   canDragTask,
   disabled = false,
 }) {
@@ -45,7 +46,7 @@ function KanbanColumn({
           </h3>
         </div>
 
-        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium">
+        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
           {tasks.length}
         </span>
       </div>
@@ -58,11 +59,12 @@ function KanbanColumn({
             task={task}
             members={members}
             onView={onView}
+            onMoveTask={onMoveTask}
             disabled={disabled || !canDragTask(task)}
           />
         ))}
 
-        {/* Empty Column */}
+        {/* Empty State */}
         {tasks.length === 0 && (
           <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-4">
             <Inbox size={25} className="text-slate-400" />

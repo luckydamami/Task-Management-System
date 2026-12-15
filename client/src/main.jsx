@@ -44,9 +44,9 @@ import App from "./App.jsx";
 // Temporary authentication
 store.dispatch(
   setCredentials({
-    _id: "user-1",
-    name: "Lucky",
-    email: "demo@taskflow.com",
+    _id: "user-3",
+    name: "Priya Singh",
+    email: "priya@example.com",
   }),
 );
 
