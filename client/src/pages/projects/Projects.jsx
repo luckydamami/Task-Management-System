@@ -1,155 +1,180 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
-import { Plus, FolderOpen, AlertTriangle } from "lucide-react";
+import { Plus, FolderOpen, AlertCircle } from "lucide-react";
+import toast from "react-hot-toast";
 
 import Button from "../../components/ui/Button.jsx";
 import Modal from "../../components/ui/Modal.jsx";
+import Spinner from "../../components/ui/Spinner.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
-import { removeProjectComments } from "../../features/comments/commentSlice.js";
-import { removeProjectMembers } from "../../features/members/memberSlice.js";
-import { removeTask } from "../../features/tasks/taskSlice.js";
 
 import ProjectCard from "../../components/projects/ProjectCard.jsx";
 import ProjectForm from "../../components/projects/ProjectForm.jsx";
 import ProjectFilters from "../../components/projects/ProjectFilters.jsx";
 
 import {
-  addProject,
-  updateProject,
-  removeProject,
-} from "../../features/projects/projectSlice.js";
+  fetchProjects,
+  createProject,
+  editProject,
+  deleteProject,
+} from "../../features/projects/projectThunks.js";
 
 import { PROJECT_PAGE_SIZE } from "../../constants/projectConstants.js";
 
 function Projects() {
   const dispatch = useDispatch();
 
-  const projects = useSelector((state) => state.projects.projects);
-  const allTasks = useSelector((state) => state.tasks.tasks);
+  const { projects, pagination, loading, mutationLoading, error } = useSelector(
+    (state) => state.projects,
+  );
 
+  // Filters
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
+  const [refreshKey, setRefreshKey] = useState(0);
 
+  // Modal states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingProject, setEditingProject] = useState(null);
   const [deletingProject, setDeletingProject] = useState(null);
 
-  // Search and Filter
-  const filteredProjects = projects.filter((project) => {
-    const query = search.trim().toLowerCase();
+  // Search debounce
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, 400);
 
-    const matchesSearch =
-      project.name.toLowerCase().includes(query) ||
-      (project.description || "").toLowerCase().includes(query);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-    const matchesStatus = status === "all" || project.status === status;
+  // Fetch projects from backend
+  useEffect(() => {
+    const params = {
+      page,
+      limit: PROJECT_PAGE_SIZE,
+    };
 
-    return matchesSearch && matchesStatus;
-  });
+    if (debouncedSearch) {
+      params.search = debouncedSearch;
+    }
 
-  // Pagination
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProjects.length / PROJECT_PAGE_SIZE),
-  );
+    if (status !== "all") {
+      params.status = status;
+    }
 
-  const currentPage = Math.min(page, totalPages);
+    const request = dispatch(fetchProjects(params));
 
-  const startIndex = (currentPage - 1) * PROJECT_PAGE_SIZE;
+    return () => request.abort();
+  }, [dispatch, page, debouncedSearch, status, refreshKey]);
 
-  const paginatedProjects = filteredProjects.slice(
-    startIndex,
-    startIndex + PROJECT_PAGE_SIZE,
-  );
+  // Refresh project listing
+  const refreshProjects = () => {
+    setRefreshKey((previous) => previous + 1);
+  };
 
-  // Open Create Modal
+  // Open create modal
   const handleCreate = () => {
     setEditingProject(null);
     setIsFormOpen(true);
   };
 
-  // Open Edit Modal
+  // Open edit modal
   const handleEdit = (project) => {
     setEditingProject(project);
     setIsFormOpen(true);
   };
 
-  // Close Form Modal
+  // Close form modal
   const closeForm = () => {
+    if (mutationLoading) return;
+
     setIsFormOpen(false);
     setEditingProject(null);
   };
 
-  // Create or Update Project
-  const handleSubmit = (data) => {
-    if (editingProject) {
-      dispatch(
-        updateProject({
-          _id: editingProject._id,
-          ...data,
-        }),
-      );
-    } else {
-      dispatch(
-        addProject({
-          _id: crypto.randomUUID(),
-          ...data,
-          totalTasks: 0,
-          completedTasks: 0,
-          createdAt: new Date().toISOString(),
-        }),
-      );
+  // Create or update project
+  const handleSubmit = async (data) => {
+    if (mutationLoading) return;
 
-      setSearch("");
-      setStatus("all");
-      setPage(1);
+    try {
+      if (editingProject) {
+        await dispatch(
+          editProject({
+            projectId: editingProject._id,
+            data,
+          }),
+        ).unwrap();
+
+        toast.success("Project updated successfully");
+      } else {
+        await dispatch(createProject(data)).unwrap();
+
+        toast.success("Project created successfully");
+
+        setPage(1);
+        setSearch("");
+        setDebouncedSearch("");
+        setStatus("all");
+      }
+
+      setIsFormOpen(false);
+      setEditingProject(null);
+
+      refreshProjects();
+    } catch (error) {
+      toast.error(
+        typeof error === "string" ? error : "Project operation failed",
+      );
     }
-
-    closeForm();
   };
 
-  // Delete Project
-  const handleDelete = () => {
-    if (!deletingProject) return;
+  // Delete project
+  const handleDelete = async () => {
+    if (!deletingProject || mutationLoading) return;
 
-    const projectId = deletingProject._id;
+    try {
+      await dispatch(deleteProject(deletingProject._id)).unwrap();
 
-    // Remove project comments
-    dispatch(removeProjectComments(projectId));
+      toast.success("Project deleted successfully");
 
-    // Remove project tasks
-    allTasks
-      .filter((task) => task.projectId === projectId)
-      .forEach((task) => {
-        dispatch(removeTask(task._id));
-      });
+      setDeletingProject(null);
 
-    // Remove project memberships
-    dispatch(removeProjectMembers(projectId));
+      if (projects.length === 1 && page > 1) {
+        setPage((previous) => previous - 1);
+      }
 
-    // Remove project
-    dispatch(removeProject(projectId));
-
-    setPage(currentPage);
-    setDeletingProject(null);
+      refreshProjects();
+    } catch (error) {
+      toast.error(
+        typeof error === "string" ? error : "Unable to delete project",
+      );
+    }
   };
+
+  // Server pagination
+  const totalItems =
+    pagination?.totalItems ??
+    pagination?.totalProjects ??
+    pagination?.total ??
+    projects.length;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Page Header */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold md:text-3xl">Projects</h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Create, organize and manage your projects.
+            Manage and organize your projects.
           </p>
         </div>
 
-        <Button onClick={handleCreate}>
+        <Button onClick={handleCreate} disabled={mutationLoading}>
           <Plus size={18} />
           New Project
         </Button>
@@ -159,52 +184,37 @@ function Projects() {
       <ProjectFilters
         search={search}
         status={status}
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
+        onSearchChange={setSearch}
         onStatusChange={(value) => {
           setStatus(value);
           setPage(1);
         }}
       />
 
-      {/* Project Listing */}
-      {paginatedProjects.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white">
-          <EmptyState
-            icon={FolderOpen}
-            title="No projects found"
-            description={
-              projects.length
-                ? "Try changing your search or filters."
-                : "Create your first project to get started."
-            }
-            action={
-              projects.length ? (
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setSearch("");
-                    setStatus("all");
-                    setPage(1);
-                  }}
-                >
-                  Clear Filters
-                </Button>
-              ) : (
-                <Button onClick={handleCreate}>
-                  <Plus size={16} />
-                  Create Project
-                </Button>
-              )
-            }
-          />
+      {/* Loading State */}
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center">
+          <Spinner size="lg" />
         </div>
+      ) : error ? (
+        <EmptyState
+          icon={AlertCircle}
+          title="Unable to load projects"
+          description={error}
+          action={<Button onClick={refreshProjects}>Try Again</Button>}
+        />
+      ) : projects.length === 0 ? (
+        <EmptyState
+          icon={FolderOpen}
+          title="No projects found"
+          description="Create a project or change your filters."
+          action={<Button onClick={handleCreate}>Create Project</Button>}
+        />
       ) : (
         <>
+          {/* Project Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
-            {paginatedProjects.map((project) => (
+            {projects.map((project) => (
               <ProjectCard
                 key={project._id}
                 project={project}
@@ -214,24 +224,26 @@ function Projects() {
             ))}
           </div>
 
+          {/* Pagination */}
           <Pagination
-            page={currentPage}
+            page={page}
             pageSize={PROJECT_PAGE_SIZE}
-            totalItems={filteredProjects.length}
+            totalItems={totalItems}
             onPageChange={setPage}
           />
         </>
       )}
 
-      {/* Create and Edit Modal */}
+      {/* Create / Edit Modal */}
       <Modal
         isOpen={isFormOpen}
         onClose={closeForm}
         title={editingProject ? "Edit Project" : "Create Project"}
+        size="lg"
       >
         {isFormOpen && (
           <ProjectForm
-            key={editingProject?._id || "new"}
+            key={editingProject?._id || "create"}
             project={editingProject}
             onSubmit={handleSubmit}
             onCancel={closeForm}
@@ -239,18 +251,18 @@ function Projects() {
         )}
       </Modal>
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation */}
       <Modal
         isOpen={Boolean(deletingProject)}
-        onClose={() => setDeletingProject(null)}
+        onClose={() => {
+          if (!mutationLoading) {
+            setDeletingProject(null);
+          }
+        }}
         title="Delete Project"
         size="sm"
       >
-        <div className="space-y-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-danger">
-            <AlertTriangle size={24} />
-          </div>
-
+        <div className="space-y-5">
           <p className="text-sm text-slate-600">
             Are you sure you want to delete{" "}
             <strong>{deletingProject?.name}</strong>? This action cannot be
@@ -258,12 +270,21 @@ function Projects() {
           </p>
 
           <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setDeletingProject(null)}>
+            <Button
+              variant="outline"
+              disabled={mutationLoading}
+              onClick={() => setDeletingProject(null)}
+            >
               Cancel
             </Button>
 
-            <Button variant="danger" onClick={handleDelete}>
-              Delete Project
+            <Button
+              variant="danger"
+              loading={mutationLoading}
+              disabled={mutationLoading}
+              onClick={handleDelete}
+            >
+              Delete
             </Button>
           </div>
         </div>
