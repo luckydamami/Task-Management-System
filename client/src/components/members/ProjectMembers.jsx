@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { UserPlus, Users, Search, AlertTriangle } from "lucide-react";
@@ -6,31 +6,34 @@ import { UserPlus, Users, Search, AlertTriangle } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Modal from "../ui/Modal.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
+import Spinner from "../ui/Spinner.jsx";
 
 import MemberForm from "./MemberForm.jsx";
 import MemberTable from "./MemberTable.jsx";
 
 import {
-  addMember,
-  updateMemberRole,
-  removeMember,
-} from "../../features/members/memberSlice.js";
-
-import { updateTask } from "../../features/tasks/taskSlice.js";
-
-import { mockUsers } from "../../constants/memberMockData.js";
+  fetchProjectMembers,
+  addProjectMember,
+  updateProjectMemberRole,
+  removeProjectMember,
+} from "../../features/members/memberThunks.js";
 
 function ProjectMembers({ projectId }) {
   const dispatch = useDispatch();
 
   const user = useSelector((state) => state.auth.user);
 
-  const allMembers = useSelector((state) => state.members.members);
-
-  const allTasks = useSelector((state) => state.tasks.tasks);
+  const {
+    members: allMembers,
+    loading,
+    error,
+    activeProjectId,
+  } = useSelector((state) => state.members);
 
   const project = useSelector((state) =>
-    state.projects.projects.find((item) => item._id === projectId),
+    state.projects.selectedProject?._id === projectId
+      ? state.projects.selectedProject
+      : state.projects.projects.find((item) => item._id === projectId),
   );
 
   // Project-specific members
@@ -49,6 +52,16 @@ function ProjectMembers({ projectId }) {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState(null);
   const [removingMember, setRemovingMember] = useState(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [removeError, setRemoveError] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Fetch project members
+  useEffect(() => {
+    const request = dispatch(fetchProjectMembers(projectId));
+
+    return () => request.abort();
+  }, [dispatch, projectId, refreshKey]);
 
   // Search members
   const filteredMembers = members.filter((member) => {
@@ -61,12 +74,13 @@ function ProjectMembers({ projectId }) {
     );
   });
 
+  // Close form modal
   const closeForm = () => {
     setIsFormOpen(false);
     setEditingMember(null);
   };
 
-  // Open Add Member modal
+  // Open add-member modal
   const handleAdd = () => {
     if (!canAdd) return;
 
@@ -74,107 +88,136 @@ function ProjectMembers({ projectId }) {
     setIsFormOpen(true);
   };
 
-  // Open Edit Role modal
+  // Open edit-role modal
   const handleEdit = (member) => {
-    if (isArchived || currentRole !== "owner" || member.role === "owner")
+    if (isArchived || currentRole !== "owner" || member.role === "owner") {
       return;
+    }
 
     setEditingMember(member);
     setIsFormOpen(true);
   };
 
   // Add Member or Update Role
-  const handleSubmit = (data) => {
+  const handleSubmit = async (data) => {
     if (isArchived) {
       return "Archived projects cannot be modified.";
     }
 
-    if (editingMember) {
-      if (currentRole !== "owner" || editingMember.role === "owner") {
-        return "You cannot update this member's role.";
+    try {
+      if (editingMember) {
+        if (currentRole !== "owner" || editingMember.role === "owner") {
+          return "You cannot update this member's role.";
+        }
+
+        await dispatch(
+          updateProjectMemberRole({
+            projectId,
+            memberId: editingMember._id,
+            role: data.role,
+          }),
+        ).unwrap();
+      } else {
+        if (!canAdd) {
+          return "You do not have permission to add members.";
+        }
+
+        if (currentRole === "manager" && data.role !== "member") {
+          return "Managers can only add normal members.";
+        }
+
+        await dispatch(
+          addProjectMember({
+            projectId,
+            memberData: data,
+          }),
+        ).unwrap();
+
+        setSearch("");
       }
 
-      dispatch(
-        updateMemberRole({
-          _id: editingMember._id,
-          role: data.role,
-        }),
-      );
-    } else {
-      if (!canAdd) {
-        return "You do not have permission to add members.";
-      }
+      closeForm();
 
-      if (currentRole === "manager" && data.role !== "member") {
-        return "Managers can only add normal members.";
-      }
-
-      const existingUser = mockUsers.find((item) => item.email === data.email);
-
-      if (!existingUser) {
-        return "No registered user found with this email.";
-      }
-
-      const alreadyMember = members.some(
-        (member) => member.userId === existingUser._id,
-      );
-
-      if (alreadyMember) {
-        return "This user is already a project member.";
-      }
-
-      dispatch(
-        addMember({
-          _id: crypto.randomUUID(),
-          projectId,
-          userId: existingUser._id,
-          name: existingUser.name,
-          email: existingUser.email,
-          role: data.role,
-          joinedAt: new Date().toISOString(),
-        }),
-      );
-
-      setSearch("");
+      return null;
+    } catch (error) {
+      return typeof error === "string"
+        ? error
+        : error?.message || "Unable to save member.";
     }
+  };
 
-    closeForm();
-    return null;
+  // Close remove modal
+  const closeRemove = () => {
+    if (isRemoving) return;
+
+    setRemovingMember(null);
+    setRemoveError(null);
   };
 
   // Remove member
-  const handleRemove = () => {
-    if (!removingMember || isArchived) return;
+  const handleRemove = async () => {
+    if (!removingMember || isArchived || isRemoving) {
+      return;
+    }
 
     const canRemove =
       removingMember.role !== "owner" &&
       (currentRole === "owner" ||
         (currentRole === "manager" && removingMember.role === "member"));
 
-    if (!canRemove) return;
+    if (!canRemove) {
+      setRemoveError("You do not have permission to remove this member.");
 
-    // Unassign this member's tasks in the current project
-    const assignedTasks = allTasks.filter(
-      (task) =>
-        task.projectId === projectId &&
-        task.assignedTo === removingMember.userId,
-    );
+      return;
+    }
 
-    assignedTasks.forEach((task) => {
-      dispatch(
-        updateTask({
-          _id: task._id,
-          assignedTo: null,
-          updatedAt: new Date().toISOString(),
+    setIsRemoving(true);
+    setRemoveError(null);
+
+    try {
+      await dispatch(
+        removeProjectMember({
+          projectId,
+          memberId: removingMember._id,
         }),
+      ).unwrap();
+
+      setRemovingMember(null);
+    } catch (error) {
+      setRemoveError(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to remove member.",
       );
-    });
-
-    // Remove membership
-    dispatch(removeMember(removingMember._id));
-
-    setRemovingMember(null);
+    } finally {
+      setIsRemoving(false);
+    }
   };
+
+  // Loading state
+  if (loading || activeProjectId !== projectId) {
+    return (
+      <div className="flex min-h-64 items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <EmptyState
+        icon={AlertTriangle}
+        title="Unable to load members"
+        description={error}
+        action={
+          <Button onClick={() => setRefreshKey((previous) => previous + 1)}>
+            Try Again
+          </Button>
+        }
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -198,6 +241,7 @@ function ProjectMembers({ projectId }) {
         )}
       </div>
 
+      {/* Archived Project Warning */}
       {isArchived && (
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
           This project is archived. Team management is read-only.
@@ -241,7 +285,10 @@ function ProjectMembers({ projectId }) {
           currentUserId={user?._id}
           readOnly={isArchived}
           onEdit={handleEdit}
-          onRemove={setRemovingMember}
+          onRemove={(member) => {
+            setRemoveError(null);
+            setRemovingMember(member);
+          }}
         />
       )}
 
@@ -262,10 +309,10 @@ function ProjectMembers({ projectId }) {
         )}
       </Modal>
 
-      {/* Remove Confirmation */}
+      {/* Remove Confirmation Modal */}
       <Modal
         isOpen={Boolean(removingMember)}
-        onClose={() => setRemovingMember(null)}
+        onClose={closeRemove}
         title="Remove Member"
         size="sm"
       >
@@ -283,12 +330,27 @@ function ProjectMembers({ projectId }) {
             Their assigned tasks in this project will become unassigned.
           </p>
 
+          {removeError && (
+            <p role="alert" className="text-sm text-danger">
+              {removeError}
+            </p>
+          )}
+
           <div className="flex justify-end gap-3">
-            <Button variant="outline" onClick={() => setRemovingMember(null)}>
+            <Button
+              variant="outline"
+              onClick={closeRemove}
+              disabled={isRemoving}
+            >
               Cancel
             </Button>
 
-            <Button variant="danger" onClick={handleRemove}>
+            <Button
+              variant="danger"
+              onClick={handleRemove}
+              loading={isRemoving}
+              disabled={isRemoving}
+            >
               Remove Member
             </Button>
           </div>
