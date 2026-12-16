@@ -12,7 +12,7 @@ import {
 } from "../../api/taskApi.js";
 
 import { getApiErrorMessage } from "../../utils/apiError.js";
-import { getAllMyTasks } from "../../api/workspaceApi.js";
+import { getAllMyTasks, getAllProjectTasks } from "../../api/workspaceApi.js";
 
 // Normalize populated MongoDB references
 const getId = (value) => {
@@ -42,8 +42,19 @@ const extractTask = (response) => {
 export const fetchTasks = createAsyncThunk(
   "tasks/fetchAll",
 
-  async ({ projectId, params }, { rejectWithValue, signal }) => {
+  async ({ projectId, params, all = false }, { rejectWithValue, signal }) => {
     try {
+      // Fetch all project tasks for Kanban Board
+      if (all) {
+        const tasks = await getAllProjectTasks(projectId, signal);
+
+        return {
+          tasks: tasks.map(normalizeTask),
+          pagination: null,
+        };
+      }
+
+      // Normal paginated task listing
       const response = await getTasksApi(projectId, params, signal);
 
       const tasks = response.data?.tasks || response.tasks || response.data;

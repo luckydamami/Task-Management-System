@@ -1,6 +1,6 @@
 import { getProjectsApi } from "./projectApi.js";
 
-import { getMyTasksApi, getTaskStatsApi } from "./taskApi.js";
+import { getMyTasksApi, getTaskStatsApi, getTasksApi } from "./taskApi.js";
 
 import { TASK_STATUS } from "../constants/taskConstants.js";
 
@@ -156,3 +156,11 @@ export const getDashboardData = async (signal) => {
     upcomingTasks,
   };
 };
+// Fetch all tasks for a particular project
+export const getAllProjectTasks = (projectId, signal) =>
+  fetchAllPages(
+    (params, requestSignal) => getTasksApi(projectId, params, requestSignal),
+    "tasks",
+    100,
+    signal,
+  );

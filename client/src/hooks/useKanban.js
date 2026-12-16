@@ -1,6 +1,9 @@
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { updateTask } from "../features/tasks/taskSlice.js";
+import { fetchTasks, changeTaskStatus } from "../features/tasks/taskThunks.js";
+
+import { fetchProjectMembers } from "../features/members/memberThunks.js";
 
 import { updateProject } from "../features/projects/projectSlice.js";
 
@@ -11,44 +14,130 @@ import {
   canUpdateTaskStatus,
 } from "../utils/taskPermissions.js";
 
+// Synchronize project statistics
+const syncProjectStats = (dispatch, projectId, tasks) => {
+  dispatch(
+    updateProject({
+      _id: projectId,
+
+      totalTasks: tasks.length,
+
+      completedTasks: tasks.filter(
+        (task) => task.status === TASK_STATUS.COMPLETED,
+      ).length,
+    }),
+  );
+};
+
 function useKanban(projectId) {
   const dispatch = useDispatch();
 
   const user = useSelector((state) => state.auth.user);
 
-  const allTasks = useSelector((state) => state.tasks.tasks);
-
-  const allMembers = useSelector((state) => state.members.members);
-
-  const project = useSelector((state) =>
-    state.projects.projects.find((item) => item._id === projectId),
+  const { tasks: allTasks, mutationLoading } = useSelector(
+    (state) => state.tasks,
   );
 
+  const {
+    members: allMembers,
+    loading: memberLoading,
+    error: memberError,
+  } = useSelector((state) => state.members);
+
+  const project = useSelector((state) =>
+    state.projects.selectedProject?._id === projectId
+      ? state.projects.selectedProject
+      : state.projects.projects.find((item) => item._id === projectId),
+  );
+
+  // Local request states
+  const [loadResult, setLoadResult] = useState(null);
+  const [isMoving, setIsMoving] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const requestKey = `${projectId}:${user?._id}:${refreshKey}`;
+
+  const loading = loadResult?.key !== requestKey;
+
+  const error = loading ? null : loadResult?.error;
+  const movingRef = useRef(false);
+
+  // Fetch project tasks and members
+  useEffect(() => {
+    let active = true;
+
+    const tasksRequest = dispatch(
+      fetchTasks({
+        projectId,
+        all: true,
+      }),
+    );
+
+    const membersRequest = dispatch(fetchProjectMembers(projectId));
+
+    Promise.all([tasksRequest.unwrap(), membersRequest.unwrap()])
+      .then(([result]) => {
+        if (!active) return;
+
+        syncProjectStats(dispatch, projectId, result.tasks);
+
+        setLoadResult({
+          key: requestKey,
+          error: null,
+        });
+      })
+      .catch((error) => {
+        if (!active) return;
+
+        setLoadResult({
+          key: requestKey,
+          error:
+            typeof error === "string"
+              ? error
+              : error?.message || "Unable to load board.",
+        });
+      });
+
+    return () => {
+      active = false;
+
+      tasksRequest.abort();
+      membersRequest.abort();
+    };
+  }, [dispatch, projectId, requestKey]);
   // Project members
   const projectMembers = allMembers.filter(
     (member) => member.projectId === projectId,
   );
 
-  // Current user's project role
+  // Current user's role
   const currentRole = projectMembers.find(
     (member) => member.userId === user?._id,
   )?.role;
 
+  // Project access
   const hasAccess = Boolean(
     user?._id && canAccessProject(project, currentRole),
   );
 
   const isArchived = project?.status === "archived";
 
-  const isReadOnly = !hasAccess || isArchived;
+  const isReadOnly =
+    !hasAccess ||
+    isArchived ||
+    isMoving ||
+    mutationLoading ||
+    memberLoading ||
+    Boolean(memberError);
 
-  // Project tasks
+  // Project-specific tasks
   const projectTasks = hasAccess
     ? allTasks.filter((task) => task.projectId === projectId)
     : [];
 
-  // Task permission
+  // Task movement permissions
   const canDragTask = (task) =>
+    !isReadOnly &&
     canUpdateTaskStatus({
       task,
       project,
@@ -67,26 +156,11 @@ function useKanban(projectId) {
     ? Math.round((completedTasks / totalTasks) * 100)
     : 0;
 
-  // Synchronize project statistics
-  const syncProjectStats = (updatedTasks) => {
-    dispatch(
-      updateProject({
-        _id: projectId,
-
-        totalTasks: updatedTasks.length,
-
-        completedTasks: updatedTasks.filter(
-          (task) => task.status === TASK_STATUS.COMPLETED,
-        ).length,
-      }),
-    );
-  };
-
-  // Move task
-  const moveTask = (taskId, newStatus) => {
+  // Move task using backend API
+  const moveTask = async (taskId, newStatus) => {
     const task = projectTasks.find((item) => item._id === taskId);
 
-    if (!task || !canDragTask(task)) {
+    if (movingRef.current || !task || !canDragTask(task)) {
       return false;
     }
 
@@ -98,29 +172,37 @@ function useKanban(projectId) {
       return false;
     }
 
-    const timestamp = new Date().toISOString();
+    movingRef.current = true;
+    setIsMoving(true);
 
-    const updatedTask = {
-      ...task,
-      status: newStatus,
+    try {
+      const updatedTask = await dispatch(
+        changeTaskStatus({
+          projectId,
+          taskId,
+          data: {
+            status: newStatus,
+          },
+        }),
+      ).unwrap();
 
-      completedAt:
-        newStatus === TASK_STATUS.COMPLETED
-          ? task.completedAt || timestamp
-          : null,
+      // Synchronize project statistics after API success
+      const updatedProjectTasks = projectTasks.map((item) =>
+        item._id === taskId ? updatedTask : item,
+      );
 
-      updatedAt: timestamp,
-    };
+      syncProjectStats(dispatch, projectId, updatedProjectTasks);
 
-    dispatch(updateTask(updatedTask));
+      return true;
+    } finally {
+      movingRef.current = false;
+      setIsMoving(false);
+    }
+  };
 
-    const updatedProjectTasks = projectTasks.map((item) =>
-      item._id === taskId ? updatedTask : item,
-    );
-
-    syncProjectStats(updatedProjectTasks);
-
-    return true;
+  // Retry board loading
+  const retry = () => {
+    setRefreshKey((previous) => previous + 1);
   };
 
   return {
@@ -134,8 +216,12 @@ function useKanban(projectId) {
     totalTasks,
     completedTasks,
     progress,
+    loading,
+    error,
+    isMoving,
     canDragTask,
     moveTask,
+    retry,
   };
 }
 

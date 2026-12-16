@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-
+import KanbanBoard from "../../components/Kanban/KanbanBoard.jsx";
 import {
   ArrowLeft,
   ListTodo,
@@ -189,13 +189,7 @@ function ProjectDetails() {
 
       {/* Kanban Board */}
       {activeTab === "board" && (
-        <Card>
-          <EmptyState
-            icon={ListTodo}
-            title="API Integration Pending"
-            description="Kanban APIs will be connected in Step 10.9."
-          />
-        </Card>
+        <KanbanBoard key={projectId} projectId={projectId} />
       )}
     </div>
   );

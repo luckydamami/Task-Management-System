@@ -12,7 +12,13 @@ import {
   rectIntersection,
 } from "@dnd-kit/core";
 
-import { LayoutGrid, ListTodo, GripVertical } from "lucide-react";
+import {
+  LayoutGrid,
+  ListTodo,
+  GripVertical,
+  Lock,
+  AlertCircle,
+} from "lucide-react";
 
 import KanbanColumn from "./KanbanColumns.jsx";
 
@@ -27,6 +33,8 @@ import { KANBAN_COLUMNS } from "../../constants/kanbanConstants.js";
 import toast from "react-hot-toast";
 import EmptyState from "../ui/EmptyState.jsx";
 import Card from "../ui/Card.jsx";
+import Spinner from "../ui/Spinner.jsx";
+import Button from "../ui/Button.jsx";
 
 import { TASK_STATUS_OPTIONS } from "../../constants/taskConstants.js";
 
@@ -51,8 +59,12 @@ function KanbanBoard({ projectId }) {
     totalTasks,
     completedTasks,
     progress,
+    loading,
+    error,
+    isMoving,
     canDragTask,
     moveTask,
+    retry,
   } = useKanban(projectId);
 
   // Local UI states
@@ -83,18 +95,28 @@ function KanbanBoard({ projectId }) {
     setActiveTaskId(task._id);
   };
 
-  const handleMoveTask = (taskId, newStatus) => {
-    const updated = moveTask(taskId, newStatus);
+  const handleMoveTask = async (taskId, newStatus) => {
+    try {
+      const updated = await moveTask(taskId, newStatus);
 
-    if (updated) {
-      const label =
-        TASK_STATUS_OPTIONS.find((option) => option.value === newStatus)
-          ?.label || newStatus;
+      if (updated) {
+        const label =
+          TASK_STATUS_OPTIONS.find((option) => option.value === newStatus)
+            ?.label || newStatus;
 
-      toast.success(`Task moved to ${label}`);
+        toast.success(`Task moved to ${label}`);
+      }
+
+      return updated;
+    } catch (error) {
+      toast.error(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to move task.",
+      );
+
+      return false;
     }
-
-    return updated;
   };
 
   // Drag End
@@ -119,6 +141,27 @@ function KanbanBoard({ projectId }) {
   const handleDragCancel = () => {
     setActiveTaskId(null);
   };
+
+  // Loading State
+  if (loading) {
+    return (
+      <div className="flex min-h-64 items-center justify-center">
+        <Spinner size={32} label="Loading Kanban board..." />
+      </div>
+    );
+  }
+
+  // Error State
+  if (error) {
+    return (
+      <EmptyState
+        icon={AlertCircle}
+        title="Unable to load Kanban board"
+        description={error}
+        action={<Button onClick={retry}>Try Again</Button>}
+      />
+    );
+  }
 
   if (!hasAccess) {
     return (
@@ -176,6 +219,12 @@ function KanbanBoard({ projectId }) {
         <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
           This project is archived. The board is read-only.
         </p>
+      )}
+
+      {isMoving && (
+        <div className="rounded-lg bg-indigo-50 p-3 text-sm text-primary">
+          Updating task status...
+        </div>
       )}
 
       {/* Project Progress */}
