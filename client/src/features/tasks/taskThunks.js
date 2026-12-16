@@ -12,6 +12,7 @@ import {
 } from "../../api/taskApi.js";
 
 import { getApiErrorMessage } from "../../utils/apiError.js";
+import { getAllMyTasks } from "../../api/workspaceApi.js";
 
 // Normalize populated MongoDB references
 const getId = (value) => {
@@ -151,6 +152,24 @@ export const fetchTaskStats = createAsyncThunk(
       const response = await getTaskStatsApi(projectId, signal);
 
       return response.data?.stats || response.data?.statistics || response.data;
+    } catch (error) {
+      return rejectWithValue(getApiErrorMessage(error));
+    }
+  },
+);
+
+// FETCH MY TASKS
+export const fetchMyTasks = createAsyncThunk(
+  "tasks/fetchMyTasks",
+
+  async (_, { rejectWithValue, signal }) => {
+    try {
+      const tasks = await getAllMyTasks(signal);
+
+      return {
+        tasks: tasks.map(normalizeTask),
+        pagination: null,
+      };
     } catch (error) {
       return rejectWithValue(getApiErrorMessage(error));
     }

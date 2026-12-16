@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
@@ -10,18 +10,23 @@ import {
 } from "lucide-react";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
-
 import Button from "../../components/ui/Button.jsx";
 import Modal from "../../components/ui/Modal.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
+import Spinner from "../../components/ui/Spinner.jsx";
 
 import MyTaskTable from "../../components/tasks/MyTaskTable.jsx";
 import TaskDetails from "../../components/tasks/TaskDetails.jsx";
 
-import { updateTask } from "../../features/tasks/taskSlice.js";
+import {
+  fetchMyTasks,
+  changeTaskStatus,
+} from "../../features/tasks/taskThunks.js";
 
-import { updateProject } from "../../features/projects/projectSlice.js";
+import { fetchProjectById } from "../../features/projects/projectThunks.js";
+
+import { getAllWorkspaceProjects } from "../../api/workspaceApi.js";
 
 import {
   TASK_STATUS,
@@ -31,6 +36,8 @@ import {
 } from "../../constants/taskConstants.js";
 
 import { getMyTaskStats, isTaskOverdue } from "../../utils/taskUtils.js";
+
+import { getApiErrorMessage } from "../../utils/apiError.js";
 
 const tabs = [
   { label: "All Tasks", value: "all" },
@@ -47,64 +54,104 @@ function MyTasks() {
 
   const user = useSelector((state) => state.auth.user);
 
-  const allTasks = useSelector((state) => state.tasks.tasks);
-
-  const projects = useSelector((state) => state.projects.projects);
+  const { myTasks, myTasksLoading, myTasksError, mutationLoading } =
+    useSelector((state) => state.tasks);
 
   const members = useSelector((state) => state.members.members);
 
-  // Local UI states
-  const [activeTab, setActiveTab] = useState("all");
+  const [projects, setProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
+  const [projectsError, setProjectsError] = useState(null);
+  const [statusError, setStatusError] = useState(null);
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Filters
+  const [activeTab, setActiveTab] = useState("all");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [priority, setPriority] = useState("all");
   const [projectFilter, setProjectFilter] = useState("all");
 
   const [page, setPage] = useState(1);
-
   const [viewingTask, setViewingTask] = useState(null);
 
-  // Retrieve current user's project memberships
-  const myProjectIds = new Set(
-    members
-      .filter((member) => member.userId === user?._id)
-      .map((member) => member.projectId),
-  );
+  // Fetch assigned tasks
+  useEffect(() => {
+    const request = dispatch(fetchMyTasks());
 
-  // Retrieve tasks assigned to current user
-  const myTasks = allTasks.filter(
-    (task) =>
-      user?._id &&
-      task.assignedTo === user._id &&
-      myProjectIds.has(task.projectId),
-  );
+    return () => request.abort();
+  }, [dispatch, user?._id, refreshKey]);
+
+  // Fetch all accessible projects
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadProjects = async () => {
+      setProjectsLoading(true);
+      setProjectsError(null);
+
+      try {
+        const result = await getAllWorkspaceProjects(controller.signal);
+
+        if (!controller.signal.aborted) {
+          setProjects(result);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setProjectsError(getApiErrorMessage(error));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setProjectsLoading(false);
+        }
+      }
+    };
+
+    loadProjects();
+
+    return () => controller.abort();
+  }, [refreshKey, user?._id]);
+
+  // Load project details when opening task details.
+  // This also supports the comment permissions module.
+  const viewingProjectId = viewingTask?.projectId;
+
+  useEffect(() => {
+    if (!viewingProjectId) return;
+
+    const request = dispatch(fetchProjectById(viewingProjectId));
+
+    return () => request.abort();
+  }, [dispatch, viewingProjectId]);
 
   // Personal statistics
   const statistics = getMyTaskStats(myTasks);
 
+  const statsUnavailable = myTasksLoading || Boolean(myTasksError);
+
   const stats = [
     {
       title: "Assigned Tasks",
-      value: statistics.total,
+      value: statsUnavailable ? "—" : statistics.total,
       icon: ListTodo,
       variant: "primary",
     },
     {
       title: "In Progress",
-      value: statistics.inProgress,
+      value: statsUnavailable ? "—" : statistics.inProgress,
       icon: Clock,
       variant: "info",
     },
     {
       title: "Completed",
-      value: statistics.completed,
+      value: statsUnavailable ? "—" : statistics.completed,
       icon: CircleCheck,
       variant: "success",
     },
     {
       title: "Overdue",
-      value: statistics.overdue,
+      value: statsUnavailable ? "—" : statistics.overdue,
       icon: AlertCircle,
       variant: "danger",
     },
@@ -167,12 +214,12 @@ function MyTasks() {
       project &&
       project.status !== "archived" &&
       task.assignedTo === user._id &&
-      myProjectIds.has(task.projectId),
+      !mutationLoading,
     );
   };
 
-  // Update task status
-  const handleStatusChange = (task, newStatus) => {
+  // Update task status using backend API
+  const handleStatusChange = async (task, newStatus) => {
     if (
       !canUpdateStatus(task) ||
       task.status === newStatus ||
@@ -181,37 +228,28 @@ function MyTasks() {
       return;
     }
 
-    const updatedTask = {
-      ...task,
+    setStatusError(null);
 
-      status: newStatus,
+    try {
+      await dispatch(
+        changeTaskStatus({
+          projectId: task.projectId,
+          taskId: task._id,
+          data: {
+            status: newStatus,
+          },
+        }),
+      ).unwrap();
 
-      completedAt:
-        newStatus === TASK_STATUS.COMPLETED
-          ? task.completedAt || new Date().toISOString()
-          : null,
-
-      updatedAt: new Date().toISOString(),
-    };
-
-    dispatch(updateTask(updatedTask));
-
-    // Synchronize project statistics
-    const updatedProjectTasks = allTasks
-      .filter((item) => item.projectId === task.projectId)
-      .map((item) => (item._id === task._id ? updatedTask : item));
-
-    dispatch(
-      updateProject({
-        _id: task.projectId,
-
-        totalTasks: updatedProjectTasks.length,
-
-        completedTasks: updatedProjectTasks.filter(
-          (item) => item.status === TASK_STATUS.COMPLETED,
-        ).length,
-      }),
-    );
+      // Fetch fresh assigned tasks
+      setRefreshKey((previous) => previous + 1);
+    } catch (error) {
+      setStatusError(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to update task status.",
+      );
+    }
   };
 
   // Reset filters
@@ -223,6 +261,9 @@ function MyTasks() {
     setProjectFilter("all");
     setPage(1);
   };
+
+  const loading = myTasksLoading || projectsLoading;
+  const error = myTasksError || projectsError;
 
   return (
     <div className="min-w-0 space-y-6">
@@ -287,7 +328,7 @@ function MyTasks() {
           />
         </div>
 
-        {/* Status */}
+        {/* Status Filter */}
         <select
           aria-label="Filter by status"
           value={status}
@@ -306,7 +347,7 @@ function MyTasks() {
           ))}
         </select>
 
-        {/* Priority */}
+        {/* Priority Filter */}
         <select
           aria-label="Filter by priority"
           value={priority}
@@ -325,7 +366,7 @@ function MyTasks() {
           ))}
         </select>
 
-        {/* Project */}
+        {/* Project Filter */}
         <select
           aria-label="Filter by project"
           value={projectFilter}
@@ -337,18 +378,41 @@ function MyTasks() {
         >
           <option value="all">All Projects</option>
 
-          {projects
-            .filter((project) => myProjectIds.has(project._id))
-            .map((project) => (
-              <option key={project._id} value={project._id}>
-                {project.name}
-              </option>
-            ))}
+          {projects.map((project) => (
+            <option key={project._id} value={project._id}>
+              {project.name}
+            </option>
+          ))}
         </select>
       </div>
 
-      {/* Task Listing */}
-      {paginatedTasks.length === 0 ? (
+      {/* Status Update Error */}
+      {statusError && (
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 p-3 text-sm text-danger"
+        >
+          {statusError}
+        </p>
+      )}
+
+      {/* Loading / Error / Task Listing */}
+      {loading ? (
+        <div className="flex min-h-64 items-center justify-center">
+          <Spinner size={32} label="Loading assigned tasks..." />
+        </div>
+      ) : error ? (
+        <EmptyState
+          icon={AlertCircle}
+          title="Unable to load tasks"
+          description={error}
+          action={
+            <Button onClick={() => setRefreshKey((previous) => previous + 1)}>
+              Try Again
+            </Button>
+          }
+        />
+      ) : paginatedTasks.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-white">
           <EmptyState
             icon={ListTodo}
@@ -400,7 +464,10 @@ function MyTasks() {
             taskId={viewingTask._id}
             projectMembers={members
               .filter((member) => member.projectId === viewingTask.projectId)
-              .map((member) => ({ _id: member.userId, name: member.name }))}
+              .map((member) => ({
+                _id: member.userId,
+                name: member.name,
+              }))}
           />
         )}
       </Modal>

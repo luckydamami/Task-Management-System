@@ -72,3 +72,12 @@ export const getTaskStatsApi = async (projectId, signal) => {
 
   return response.data;
 };
+// Get assigned tasks of current user
+export const getMyTasksApi = async (params = {}, signal) => {
+  const response = await axiosInstance.get("/tasks/my-tasks", {
+    params,
+    signal,
+  });
+
+  return response.data;
+};

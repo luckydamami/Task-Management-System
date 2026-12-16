@@ -1,21 +1,92 @@
+import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
-import { FolderKanban, ListTodo, CircleCheck, ClockAlert } from "lucide-react";
+import {
+  FolderKanban,
+  ListTodo,
+  CircleCheck,
+  ClockAlert,
+  AlertCircle,
+} from "lucide-react";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
 import TaskStatusChart from "../../components/dashboard/TaskStatusChart.jsx";
 import RecentProjects from "../../components/dashboard/RecentProjects.jsx";
 import UpcomingTasks from "../../components/dashboard/UpcomingTasks.jsx";
 
-import {
-  dashboardStats,
-  taskStatusData,
-  recentProjects,
-  upcomingTasks,
-} from "../../constants/dashboardMockData.js";
+import Spinner from "../../components/ui/Spinner.jsx";
+import EmptyState from "../../components/ui/EmptyState.jsx";
+import Button from "../../components/ui/Button.jsx";
+
+import { getDashboardData } from "../../api/workspaceApi.js";
+
+import { getApiErrorMessage } from "../../utils/apiError.js";
 
 function Dashboard() {
   const user = useSelector((state) => state.auth.user);
+
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Fetch real dashboard data
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadDashboard = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const result = await getDashboardData(controller.signal);
+
+        if (!controller.signal.aborted) {
+          setData(result);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setError(getApiErrorMessage(error));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDashboard();
+
+    return () => controller.abort();
+  }, [refreshKey, user?._id]);
+
+  // Loading
+  if (loading) {
+    return (
+      <div className="flex min-h-80 items-center justify-center">
+        <Spinner size={40} label="Loading dashboard..." />
+      </div>
+    );
+  }
+
+  // Error
+  if (error || !data) {
+    return (
+      <EmptyState
+        icon={AlertCircle}
+        title="Unable to load dashboard"
+        description={error || "Dashboard data is unavailable."}
+        action={
+          <Button onClick={() => setRefreshKey((previous) => previous + 1)}>
+            Try Again
+          </Button>
+        }
+      />
+    );
+  }
+
+  const { dashboardStats, taskStatusData, recentProjects, upcomingTasks } =
+    data;
 
   const completionRate = dashboardStats.totalTasks
     ? Math.round(
@@ -64,7 +135,7 @@ function Dashboard() {
           </h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Here's what's happening with your workspace today.
+            Here is what is happening with your workspace today.
           </p>
         </div>
 

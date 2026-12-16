@@ -9,6 +9,7 @@ import {
   assignTask,
   changeTaskStatus,
   fetchTaskStats,
+  fetchMyTasks,
 } from "./taskThunks.js";
 
 const initialState = {
@@ -33,6 +34,10 @@ const initialState = {
   detailRequestId: null,
   mutationRequestId: null,
   statsRequestId: null,
+
+  myTasksLoading: true,
+  myTasksError: null,
+  myTasksRequestId: null,
 };
 
 // Update existing task references
@@ -120,6 +125,38 @@ const taskSlice = createSlice({
   extraReducers: (builder) => {
     builder
 
+      // FETCH MY TASKS
+      .addCase(fetchMyTasks.pending, (state, action) => {
+        state.myTasksLoading = true;
+        state.myTasksError = null;
+        state.myTasksRequestId = action.meta.requestId;
+      })
+
+      .addCase(fetchMyTasks.fulfilled, (state, action) => {
+        if (state.myTasksRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.myTasks = action.payload.tasks;
+        state.myTasksPagination = action.payload.pagination;
+
+        state.myTasksLoading = false;
+        state.myTasksRequestId = null;
+      })
+
+      .addCase(fetchMyTasks.rejected, (state, action) => {
+        if (state.myTasksRequestId !== action.meta.requestId) {
+          return;
+        }
+
+        state.myTasksLoading = false;
+        state.myTasksRequestId = null;
+
+        if (!action.meta.aborted) {
+          state.myTasksError =
+            action.payload || "Unable to fetch assigned tasks";
+        }
+      })
       // FETCH TASKS
       .addCase(fetchTasks.pending, (state, action) => {
         state.loading = true;
