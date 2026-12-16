@@ -1,5 +1,16 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+import {
+  fetchTasks,
+  createTask,
+  fetchTaskById,
+  editTask,
+  deleteTask,
+  assignTask,
+  changeTaskStatus,
+  fetchTaskStats,
+} from "./taskThunks.js";
+
 const initialState = {
   tasks: [],
   myTasks: [],
@@ -7,13 +18,50 @@ const initialState = {
   statistics: null,
   pagination: null,
   myTasksPagination: null,
+
   loading: false,
+  detailLoading: false,
+  mutationLoading: false,
+  statsLoading: false,
+
   error: null,
+  detailError: null,
+  mutationError: null,
+  statsError: null,
+
+  listRequestId: null,
+  detailRequestId: null,
+  mutationRequestId: null,
+  statsRequestId: null,
+};
+
+// Update existing task references
+const mergeTask = (state, updatedTask) => {
+  [state.tasks, state.myTasks].forEach((tasks) => {
+    const task = tasks.find((item) => item._id === updatedTask._id);
+
+    if (task) {
+      Object.assign(task, updatedTask);
+    }
+  });
+
+  if (state.selectedTask?._id === updatedTask._id) {
+    Object.assign(state.selectedTask, updatedTask);
+  }
+};
+
+const removeTaskFromState = (state, taskId) => {
+  state.tasks = state.tasks.filter((task) => task._id !== taskId);
+
+  state.myTasks = state.myTasks.filter((task) => task._id !== taskId);
+
+  if (state.selectedTask?._id === taskId) {
+    state.selectedTask = null;
+  }
 };
 
 const taskSlice = createSlice({
   name: "tasks",
-
   initialState,
 
   reducers: {
@@ -26,35 +74,11 @@ const taskSlice = createSlice({
     },
 
     updateTask: (state, action) => {
-      const index = state.tasks.findIndex(
-        (task) => task._id === action.payload._id,
-      );
-
-      if (index !== -1) {
-        state.tasks[index] = {
-          ...state.tasks[index],
-          ...action.payload,
-        };
-      }
-
-      if (state.selectedTask?._id === action.payload._id) {
-        state.selectedTask = {
-          ...state.selectedTask,
-          ...action.payload,
-        };
-      }
+      mergeTask(state, action.payload);
     },
 
     removeTask: (state, action) => {
-      state.tasks = state.tasks.filter((task) => task._id !== action.payload);
-
-      state.myTasks = state.myTasks.filter(
-        (task) => task._id !== action.payload,
-      );
-
-      if (state.selectedTask?._id === action.payload) {
-        state.selectedTask = null;
-      }
+      removeTaskFromState(state, action.payload);
     },
 
     setMyTasks: (state, action) => {
@@ -91,6 +115,132 @@ const taskSlice = createSlice({
     },
 
     resetTasks: () => initialState,
+  },
+
+  extraReducers: (builder) => {
+    builder
+
+      // FETCH TASKS
+      .addCase(fetchTasks.pending, (state, action) => {
+        state.loading = true;
+        state.error = null;
+        state.listRequestId = action.meta.requestId;
+      })
+
+      .addCase(fetchTasks.fulfilled, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+
+        state.tasks = action.payload.tasks;
+        state.pagination = action.payload.pagination;
+        state.loading = false;
+        state.listRequestId = null;
+      })
+
+      .addCase(fetchTasks.rejected, (state, action) => {
+        if (state.listRequestId !== action.meta.requestId) return;
+
+        state.loading = false;
+        state.listRequestId = null;
+
+        if (!action.meta.aborted) {
+          state.error = action.payload || "Unable to fetch tasks";
+        }
+      })
+
+      // FETCH TASK DETAILS
+      .addCase(fetchTaskById.pending, (state, action) => {
+        state.detailLoading = true;
+        state.detailError = null;
+        state.selectedTask = null;
+        state.detailRequestId = action.meta.requestId;
+      })
+
+      .addCase(fetchTaskById.fulfilled, (state, action) => {
+        if (state.detailRequestId !== action.meta.requestId) return;
+
+        state.selectedTask = action.payload;
+        state.detailLoading = false;
+        state.detailRequestId = null;
+      })
+
+      .addCase(fetchTaskById.rejected, (state, action) => {
+        if (state.detailRequestId !== action.meta.requestId) return;
+
+        state.detailLoading = false;
+        state.detailRequestId = null;
+
+        if (!action.meta.aborted) {
+          state.detailError = action.payload || "Unable to fetch task";
+        }
+      })
+
+      // FETCH STATISTICS
+      .addCase(fetchTaskStats.pending, (state, action) => {
+        state.statsLoading = true;
+        state.statsError = null;
+        state.statistics = null;
+        state.statsRequestId = action.meta.requestId;
+      })
+
+      .addCase(fetchTaskStats.fulfilled, (state, action) => {
+        if (state.statsRequestId !== action.meta.requestId) return;
+
+        state.statistics = action.payload;
+        state.statsLoading = false;
+        state.statsRequestId = null;
+      })
+
+      .addCase(fetchTaskStats.rejected, (state, action) => {
+        if (state.statsRequestId !== action.meta.requestId) return;
+
+        state.statsLoading = false;
+        state.statsRequestId = null;
+
+        if (!action.meta.aborted) {
+          state.statsError = action.payload || "Unable to fetch statistics";
+        }
+      });
+
+    // COMMON MUTATION LIFECYCLE
+    const mutations = [
+      createTask,
+      editTask,
+      deleteTask,
+      assignTask,
+      changeTaskStatus,
+    ];
+
+    mutations.forEach((thunk) => {
+      builder
+
+        .addCase(thunk.pending, (state, action) => {
+          state.mutationLoading = true;
+          state.mutationError = null;
+          state.mutationRequestId = action.meta.requestId;
+        })
+
+        .addCase(thunk.fulfilled, (state, action) => {
+          if (state.mutationRequestId !== action.meta.requestId) return;
+
+          state.mutationLoading = false;
+          state.mutationRequestId = null;
+
+          if (thunk === deleteTask) {
+            removeTaskFromState(state, action.payload);
+          } else if (thunk !== createTask) {
+            mergeTask(state, action.payload);
+          }
+        })
+
+        .addCase(thunk.rejected, (state, action) => {
+          if (state.mutationRequestId !== action.meta.requestId) return;
+
+          state.mutationLoading = false;
+          state.mutationRequestId = null;
+
+          state.mutationError = action.payload || "Task operation failed";
+        });
+    });
   },
 });
 

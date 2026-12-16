@@ -398,6 +398,9 @@ function MyTasks() {
             key={viewingTask._id}
             projectId={viewingTask.projectId}
             taskId={viewingTask._id}
+            projectMembers={members
+              .filter((member) => member.projectId === viewingTask.projectId)
+              .map((member) => ({ _id: member.userId, name: member.name }))}
           />
         )}
       </Modal>

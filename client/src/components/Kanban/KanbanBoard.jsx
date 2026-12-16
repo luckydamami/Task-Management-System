@@ -275,6 +275,10 @@ function KanbanBoard({ projectId }) {
             key={viewingTaskId}
             projectId={projectId}
             taskId={viewingTaskId}
+            projectMembers={projectMembers.map((member) => ({
+              _id: member.userId,
+              name: member.name,
+            }))}
           />
         )}
       </Modal>

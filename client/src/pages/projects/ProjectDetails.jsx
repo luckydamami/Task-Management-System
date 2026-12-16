@@ -17,6 +17,7 @@ import Spinner from "../../components/ui/Spinner.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 
 import StatCard from "../../components/dashboard/StatCard.jsx";
+import ProjectTasks from "../../components/tasks/ProjectTasks.jsx";
 
 import { fetchProjectById } from "../../features/projects/projectThunks.js";
 
@@ -175,18 +176,21 @@ function ProjectDetails() {
         </div>
       )}
 
-      {/* Temporary integration notice */}
-      {activeTab !== "overview" && (
+      {/* Project Tasks */}
+      {activeTab === "tasks" && (
+        <ProjectTasks key={projectId} projectId={projectId} />
+      )}
+
+      {/* Remaining API integrations */}
+      {(activeTab === "members" || activeTab === "board") && (
         <Card>
           <EmptyState
             icon={ListTodo}
             title="API Integration Pending"
             description={
-              activeTab === "tasks"
-                ? "Task APIs will be connected in Step 10.5."
-                : activeTab === "members"
-                  ? "Team APIs will be connected in Step 10.6."
-                  : "Kanban APIs will be connected in Step 10.9."
+              activeTab === "members"
+                ? "Team APIs will be connected in Step 10.6."
+                : "Kanban APIs will be connected in Step 10.9."
             }
           />
         </Card>

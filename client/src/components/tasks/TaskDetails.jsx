@@ -1,7 +1,10 @@
-import { useSelector } from "react-redux";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
 
+import { fetchTaskById } from "../../features/tasks/taskThunks.js";
+
+import Spinner from "../ui/Spinner.jsx";
 import Badge from "../ui/Badge.jsx";
-import TaskComments from "../comments/TaskComments.jsx";
 
 import {
   TASK_STATUS_VARIANTS,
@@ -18,23 +21,40 @@ const formatDate = (date) => {
     timeZone: "UTC",
   });
 };
-
-function TaskDetails({ projectId, taskId }) {
-  const task = useSelector((state) =>
-    state.tasks.tasks.find(
-      (item) => item._id === taskId && item.projectId === projectId,
-    ),
+function TaskDetails({ projectId, taskId, projectMembers = [] }) {
+  const dispatch = useDispatch();
+  const { selectedTask, detailLoading, detailError } = useSelector(
+    (state) => state.tasks,
   );
 
-  const members = useSelector((state) => state.members.members);
+  useEffect(() => {
+    const request = dispatch(fetchTaskById({ projectId, taskId }));
+    return () => request.abort();
+  }, [dispatch, projectId, taskId]);
 
-  if (!task) {
-    return <p className="text-sm text-slate-500">Task not found.</p>;
+  const task =
+    selectedTask?._id === taskId && selectedTask?.projectId === projectId
+      ? selectedTask
+      : null;
+
+  if (detailLoading) {
+    return (
+      <div className="flex min-h-40 items-center justify-center">
+        <Spinner size="lg" />
+      </div>
+    );
   }
 
-  const assignee = members.find(
-    (member) =>
-      member.projectId === projectId && member.userId === task.assignedTo,
+  if (detailError) {
+    return <p className="text-sm text-danger">{detailError}</p>;
+  }
+
+  if (!task) {
+    return <p className="text-sm text-slate-500">Loading task details...</p>;
+  }
+
+  const assignee = projectMembers.find(
+    (member) => member._id === task.assignedTo,
   );
 
   const details = [
@@ -56,7 +76,8 @@ function TaskDetails({ projectId, taskId }) {
     },
     {
       label: "Assigned To",
-      value: assignee?.name || "Unassigned",
+      value:
+        assignee?.name || (task.assignedTo ? "Unknown user" : "Unassigned"),
     },
     {
       label: "Due Date",
@@ -97,9 +118,12 @@ function TaskDetails({ projectId, taskId }) {
         ))}
       </div>
 
-      {/* Comments Section */}
-      <div className="border-t border-slate-200 pt-6">
-        <TaskComments projectId={projectId} taskId={taskId} />
+      {/* Comments API integration pending */}
+      <div className="border-t border-slate-200 pt-5">
+        <h3 className="font-semibold">Comments</h3>
+        <p className="mt-2 text-sm text-slate-500">
+          Comments API integration will be completed in Step 10.7.
+        </p>
       </div>
     </div>
   );

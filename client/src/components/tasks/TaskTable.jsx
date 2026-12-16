@@ -1,4 +1,4 @@
-import { Pencil, Trash2, CalendarDays, Eye } from "lucide-react";
+import { Pencil, Trash2, CalendarDays, Eye, UserPlus } from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
 
@@ -26,6 +26,9 @@ function TaskTable({
   onDelete,
   onStatusChange,
   onView,
+  onAssign,
+  canManageTasks = true,
+  canChangeStatus = () => true,
   readOnly = false,
 }) {
   return (
@@ -83,7 +86,7 @@ function TaskTable({
                   <select
                     aria-label={`Status of ${task.title}`}
                     value={task.status}
-                    disabled={readOnly}
+                    disabled={readOnly || !canChangeStatus(task)}
                     onChange={(event) =>
                       onStatusChange(task, event.target.value)
                     }
@@ -149,7 +152,16 @@ function TaskTable({
                     </button>
                     <button
                       type="button"
-                      disabled={readOnly}
+                      disabled={readOnly || !canManageTasks}
+                      aria-label={`Assign ${task.title}`}
+                      onClick={() => onAssign(task)}
+                      className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary disabled:opacity-40"
+                    >
+                      <UserPlus size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={readOnly || !canManageTasks}
                       aria-label={`Edit ${task.title}`}
                       onClick={() => onEdit(task)}
                       className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary disabled:opacity-40"
@@ -157,9 +169,22 @@ function TaskTable({
                       <Pencil size={16} />
                     </button>
 
+                    {onAssign && (
+                      <button
+                        type="button"
+                        aria-label={`Assign ${task.title}`}
+                        title="Assign Task"
+                        disabled={readOnly || !canManageTasks}
+                        onClick={() => onAssign(task)}
+                        className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <UserPlus size={17} />
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      disabled={readOnly}
+                      disabled={readOnly || !canManageTasks}
                       aria-label={`Delete ${task.title}`}
                       onClick={() => onDelete(task)}
                       className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-danger disabled:opacity-40"
