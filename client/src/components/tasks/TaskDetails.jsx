@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { fetchTaskById } from "../../features/tasks/taskThunks.js";
-
+import TaskComments from "../comments/TaskComments.jsx";
 import Spinner from "../ui/Spinner.jsx";
 import Badge from "../ui/Badge.jsx";
 
@@ -118,12 +118,13 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
         ))}
       </div>
 
-      {/* Comments API integration pending */}
+      {/* Task Comments */}
       <div className="border-t border-slate-200 pt-5">
-        <h3 className="font-semibold">Comments</h3>
-        <p className="mt-2 text-sm text-slate-500">
-          Comments API integration will be completed in Step 10.7.
-        </p>
+        <TaskComments
+          key={`${projectId}-${taskId}`}
+          projectId={projectId}
+          taskId={taskId}
+        />
       </div>
     </div>
   );

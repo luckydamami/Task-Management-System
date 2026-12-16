@@ -14,6 +14,7 @@ function CommentForm({ comment, onSubmit, onCancel }) {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(commentSchema),
@@ -24,7 +25,16 @@ function CommentForm({ comment, onSubmit, onCancel }) {
   });
 
   const submitForm = async (data) => {
-    await onSubmit(data);
+    const error = await onSubmit(data);
+
+    if (error) {
+      setError("root", {
+        type: "manual",
+        message: error,
+      });
+
+      return;
+    }
 
     if (!comment) {
       reset();
@@ -53,14 +63,31 @@ function CommentForm({ comment, onSubmit, onCancel }) {
         </p>
       )}
 
+      {errors.root && (
+        <p role="alert" className="text-sm text-danger">
+          {errors.root.message}
+        </p>
+      )}
+
       <div className="flex justify-end gap-2">
         {comment && (
-          <Button variant="outline" size="sm" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isSubmitting}
+            onClick={onCancel}
+          >
             Cancel
           </Button>
         )}
 
-        <Button type="submit" size="sm" loading={isSubmitting}>
+        <Button
+          type="submit"
+          size="sm"
+          loading={isSubmitting}
+          disabled={isSubmitting}
+        >
           {!comment && <Send size={15} />}
 
           {comment ? "Save Changes" : "Post Comment"}
