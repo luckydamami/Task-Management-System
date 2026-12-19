@@ -8,6 +8,7 @@ import Modal from "../ui/Modal.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 import Spinner from "../ui/Spinner.jsx";
 
+import { addMemberApi } from "../../api/memberApi.js";
 import MemberForm from "./MemberForm.jsx";
 import MemberTable from "./MemberTable.jsx";
 
@@ -126,12 +127,12 @@ function ProjectMembers({ projectId }) {
           return "Managers can only add normal members.";
         }
 
-        await dispatch(
-          addProjectMember({
-            projectId,
-            memberData: data,
-          }),
-        ).unwrap();
+        if (data.password) {
+          await addMemberApi(projectId, data);
+          setRefreshKey((previous) => previous + 1);
+        } else {
+          await dispatch(addProjectMember({ projectId, memberData: data })).unwrap();
+        }
 
         setSearch("");
       }
@@ -142,7 +143,7 @@ function ProjectMembers({ projectId }) {
     } catch (error) {
       return typeof error === "string"
         ? error
-        : error?.message || "Unable to save member.";
+        : error?.response?.data?.message || error?.message || "Unable to save member.";
     }
   };
 
@@ -236,7 +237,7 @@ function ProjectMembers({ projectId }) {
         {canAdd && (
           <Button onClick={handleAdd}>
             <UserPlus size={18} />
-            Add Member
+            Add Team Member
           </Button>
         )}
       </div>
@@ -301,6 +302,7 @@ function ProjectMembers({ projectId }) {
         {isFormOpen && (
           <MemberForm
             key={editingMember?._id || "new"}
+            projectId={projectId}
             member={editingMember}
             currentRole={currentRole}
             onSubmit={handleSubmit}

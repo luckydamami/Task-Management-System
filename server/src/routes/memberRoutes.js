@@ -2,6 +2,7 @@ import express from "express";
 
 import {
   getProjectMembers,
+  getAvailableUsers,
   addMember,
   updateMemberRole,
   removeMember,
@@ -36,6 +37,13 @@ router.get(
   requirePermission(PERMISSIONS.VIEW_MEMBERS),
   validateParams(projectMemberParamsSchema),
   getProjectMembers,
+);
+
+router.get(
+  "/available-users",
+  requirePermission(PERMISSIONS.ADD_MEMBER),
+  validateParams(projectMemberParamsSchema),
+  getAvailableUsers,
 );
 
 // Add member

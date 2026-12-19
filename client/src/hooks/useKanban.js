@@ -1,14 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
 import { fetchTasks, changeTaskStatus } from "../features/tasks/taskThunks.js";
-
 import { fetchProjectMembers } from "../features/members/memberThunks.js";
-
 import { updateProject } from "../features/projects/projectSlice.js";
-
 import { TASK_STATUS } from "../constants/taskConstants.js";
-
 import {
   canAccessProject,
   canUpdateTaskStatus,
@@ -54,11 +49,8 @@ function useKanban(projectId) {
   const [loadResult, setLoadResult] = useState(null);
   const [isMoving, setIsMoving] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
-
   const requestKey = `${projectId}:${user?._id}:${refreshKey}`;
-
   const loading = loadResult?.key !== requestKey;
-
   const error = loading ? null : loadResult?.error;
   const movingRef = useRef(false);
 

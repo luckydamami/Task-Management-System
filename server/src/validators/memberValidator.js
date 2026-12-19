@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { registerSchema } from "./authValidator.js";
 import { ROLES } from "../constants/roles.js";
 
 // ========================================
@@ -16,13 +17,18 @@ const memberRoleSchema = z.enum([ROLES.MANAGER, ROLES.MEMBER]);
 // 1. ADD MEMBER VALIDATION
 // ========================================
 
-export const addMemberSchema = z
+const existingMemberSchema = z
   .object({
     email: z.string().trim().email("Invalid email address").toLowerCase(),
 
     role: memberRoleSchema.default(ROLES.MEMBER),
   })
   .strict();
+
+export const addMemberSchema = z.union([
+  existingMemberSchema,
+  registerSchema.extend({ role: memberRoleSchema.default(ROLES.MEMBER) }).strict(),
+]);
 
 // ========================================
 // 2. UPDATE MEMBER ROLE VALIDATION

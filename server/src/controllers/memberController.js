@@ -2,10 +2,16 @@ import asyncHandler from "../utils/asyncHandler.js";
 
 import {
   getProjectMembersService,
+  getAvailableUsersService,
   addMemberService,
   updateMemberRoleService,
   removeMemberService,
 } from "../services/memberService.js";
+
+export const getAvailableUsers = asyncHandler(async (req, res) => {
+  const users = await getAvailableUsersService(req.project._id);
+  res.json({ success: true, data: { users } });
+});
 
 // ========================================
 // 1. GET PROJECT MEMBERS
