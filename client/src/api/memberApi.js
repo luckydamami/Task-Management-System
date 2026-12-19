@@ -6,6 +6,14 @@ export const getMembersApi = async (projectId) => {
   return response.data;
 };
 
+export const getAvailableUsersApi = async (projectId, signal) => {
+  const response = await axiosInstance.get(
+    `/projects/${projectId}/members/available-users`,
+    { signal },
+  );
+  return response.data.data.users;
+};
+
 export const addMemberApi = async (projectId, memberData) => {
   const response = await axiosInstance.post(
     `/projects/${projectId}/members`,

@@ -73,6 +73,14 @@ export const getProjectMembersService = async (projectId, userId) => {
   };
 };
 
+export const getAvailableUsersService = async (projectId) => {
+  const members = await ProjectMember.distinct("userId", { projectId });
+  return User.find({ isActive: true, _id: { $nin: members } })
+    .select("name email")
+    .sort({ name: 1, email: 1 })
+    .lean();
+};
+
 // ========================================
 // 4. ADD PROJECT MEMBER
 // ========================================
@@ -102,6 +110,23 @@ export const addMemberService = async (
 
   if (role === ROLES.MANAGER && newRole !== ROLES.MEMBER) {
     throw new ApiError(403, "Managers can only add members");
+  }
+
+  if (memberData.name !== undefined) {
+    return mongoose.connection.transaction(async (session) => {
+      if (await User.exists({ email }).session(session)) {
+        throw new ApiError(409, "Email already registered. Select the existing user.");
+      }
+      const user = new User({ name: memberData.name, email, password: memberData.password });
+      await user.save({ session });
+      const member = new ProjectMember({ projectId, userId: user._id, role: newRole });
+      await member.save({ session });
+      return member.populate({
+        path: "userId",
+        select: "name email avatar isActive",
+        options: { session },
+      });
+    });
   }
 
   const user = await User.findOne({

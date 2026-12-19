@@ -1,7 +1,5 @@
 import { getProjectsApi } from "./projectApi.js";
-
 import { getMyTasksApi, getTaskStatsApi, getTasksApi } from "./taskApi.js";
-
 import { TASK_STATUS } from "../constants/taskConstants.js";
 
 // Fetch every page from a paginated API
