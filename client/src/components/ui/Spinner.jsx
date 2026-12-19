@@ -5,14 +5,14 @@ function Spinner({ size = 24, label = "Loading...", className = "" }) {
     <div
       role="status"
       className={`
-        flex flex-col items-center justify-center gap-2
+        inline-flex items-center justify-center gap-2
         ${className}
       `}
     >
       <LoaderCircle
-        size={size}
+        size={size === "lg" ? 24 : size}
         aria-hidden="true"
-        className="animate-spin text-primary"
+        className="shrink-0 text-primary motion-safe:animate-spin"
       />
 
       <span className="text-sm text-slate-500">{label}</span>

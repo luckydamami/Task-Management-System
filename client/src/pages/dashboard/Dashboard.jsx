@@ -64,7 +64,7 @@ function Dashboard() {
   if (loading) {
     return (
       <div className="flex min-h-80 items-center justify-center">
-        <Spinner size={40} label="Loading dashboard..." />
+        <Spinner size={40} label="Loading" />
       </div>
     );
   }
