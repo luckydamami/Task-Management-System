@@ -93,7 +93,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
               <option value="">Select a team member</option>
               {users.map((user) => (
                 <option key={user._id} value={user._id}>
-                  {user.name} ({user.email})
+                  {user.name}
                 </option>
               ))}
               <option value="new">Add a new user</option>

@@ -81,6 +81,9 @@ function ProjectTasks({ projectId }) {
   const isArchived = project?.status === "archived";
 
   const currentRole = members.find((member) => member._id === user?._id)?.role;
+  const assignableMembers = currentRole === "manager"
+    ? members.filter((member) => member.role === "member")
+    : members;
 
   const canManageTasks = Boolean(
     !membersLoading &&
@@ -278,6 +281,9 @@ function ProjectTasks({ projectId }) {
       };
 
       if (editingTask) {
+        if (data.assignedTo !== (editingTask.assignedTo || "")) {
+          payload.assignedTo = data.assignedTo || null;
+        }
         await dispatch(
           editTask({
             projectId,
@@ -559,7 +565,7 @@ function ProjectTasks({ projectId }) {
           <TaskForm
             key={editingTask?._id || "create"}
             task={editingTask}
-            members={members}
+            members={assignableMembers}
             onSubmit={handleSubmit}
             onCancel={closeForm}
           />
@@ -584,8 +590,11 @@ function ProjectTasks({ projectId }) {
             className="w-full rounded-lg border border-slate-300 p-3 text-sm"
           >
             <option value="">Unassigned</option>
+            {assigningTask?.assignedTo && !assignableMembers.some((member) => member._id === assigningTask.assignedTo) && (
+              <option value={assigningTask.assignedTo}>Keep current assignee</option>
+            )}
 
-            {members.map((member) => (
+            {assignableMembers.map((member) => (
               <option key={member._id} value={member._id}>
                 {member.name}
               </option>
@@ -595,7 +604,7 @@ function ProjectTasks({ projectId }) {
           <Button
             className="w-full"
             loading={mutationLoading}
-            disabled={mutationLoading || !canManageTasks}
+            disabled={mutationLoading || !canManageTasks || assigneeId === (assigningTask?.assignedTo || "")}
             onClick={handleSaveAssignment}
           >
             Save Assignment

@@ -88,7 +88,7 @@ export const ensureProjectAccess = async (projectId, userId) => {
 // 3. VERIFY TASK ASSIGNEE
 // ========================================
 
-export const validateTaskAssignee = async (projectId, userId) => {
+export const validateTaskAssignee = async (projectId, userId, assigningRole) => {
   if (userId === null || userId === undefined) {
     return;
   }
@@ -100,6 +100,9 @@ export const validateTaskAssignee = async (projectId, userId) => {
 
   if (!membership) {
     throw new ApiError(400, "Assigned user must be a member of this project");
+  }
+  if (assigningRole === "manager" && membership.role !== "member") {
+    throw new ApiError(403, "Managers can only assign tasks to project members with the member role");
   }
 
   const user = await User.findOne({
@@ -125,7 +128,7 @@ export const createTaskService = async (projectId, userId, taskData) => {
 
   ensureProjectEditable(project);
 
-  await validateTaskAssignee(projectId, taskData.assignedTo);
+  await validateTaskAssignee(projectId, taskData.assignedTo, role);
 
   const status = taskData.status ?? TASK_STATUS.TODO;
 
@@ -394,7 +397,7 @@ export const updateTaskService = async (
   // Update task assignment
 
   if (taskData.assignedTo !== undefined) {
-    await validateTaskAssignee(projectId, taskData.assignedTo);
+    await validateTaskAssignee(projectId, taskData.assignedTo, role);
 
     task.assignedTo = taskData.assignedTo;
   }

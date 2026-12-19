@@ -13,10 +13,16 @@ import {
 
 function ProjectForm({ project, onSubmit, onCancel }) {
   const isEditing = Boolean(project);
+  const savedDeadline = project?.endDate
+    ? new Date(project.endDate).toLocaleDateString("sv-SE")
+    : "";
+  const earliestDeadline = new Date(project?.startDate || Date.now())
+    .toLocaleDateString("sv-SE");
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(projectSchema),
@@ -24,12 +30,27 @@ function ProjectForm({ project, onSubmit, onCancel }) {
     defaultValues: {
       name: project?.name || "",
       description: project?.description || "",
+      endDate: savedDeadline,
       status: project?.status || PROJECT_STATUS.PLANNING,
     },
   });
 
+  const submitProject = ({ endDate, ...fields }) => {
+    if (isEditing && endDate === savedDeadline) return onSubmit(fields);
+
+    if (endDate && endDate < earliestDeadline) {
+      setError("endDate", { message: "Deadline cannot be before the project start date" });
+      return;
+    }
+
+    return onSubmit({
+      ...fields,
+      endDate: endDate ? new Date(`${endDate}T23:59:59.999`).toISOString() : null,
+    });
+  };
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+    <form onSubmit={handleSubmit(submitProject)} className="space-y-5" noValidate>
       <Input
         label="Project Name"
         placeholder="Enter project name"
@@ -68,6 +89,14 @@ function ProjectForm({ project, onSubmit, onCancel }) {
           </p>
         )}
       </div>
+
+      <Input
+        label="Deadline (optional)"
+        type="date"
+        min={earliestDeadline}
+        error={errors.endDate?.message}
+        {...register("endDate")}
+      />
 
       {/* Status */}
       <div className="space-y-1.5">

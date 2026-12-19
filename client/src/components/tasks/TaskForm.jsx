@@ -128,6 +128,9 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
           {...register("assignedTo")}
         >
           <option value="">Unassigned</option>
+          {task?.assignedTo && !members.some((member) => member._id === task.assignedTo) && (
+            <option value={task.assignedTo}>Keep current assignee</option>
+          )}
 
           {members.map((member) => (
             <option key={member._id} value={member._id}>

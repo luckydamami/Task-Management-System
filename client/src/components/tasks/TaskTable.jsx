@@ -1,7 +1,5 @@
 import { Pencil, Trash2, CalendarDays, Eye, UserPlus } from "lucide-react";
-
 import Badge from "../ui/Badge.jsx";
-
 import {
   TASK_STATUS,
   TASK_STATUS_OPTIONS,
@@ -150,7 +148,7 @@ function TaskTable({
                     >
                       <Eye size={17} />
                     </button>
-                    <button
+                    {/* <button
                       type="button"
                       disabled={readOnly || !canManageTasks}
                       aria-label={`Assign ${task.title}`}
@@ -158,7 +156,7 @@ function TaskTable({
                       className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary disabled:opacity-40"
                     >
                       <UserPlus size={16} />
-                    </button>
+                    </button> */}
                     <button
                       type="button"
                       disabled={readOnly || !canManageTasks}

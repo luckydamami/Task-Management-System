@@ -14,6 +14,8 @@ export const projectSchema = z.object({
     .trim()
     .max(1000, "Description cannot exceed 1000 characters"),
 
+  endDate: z.union([z.literal(""), z.iso.date("Enter a valid deadline date")]),
+
   status: z.enum([
     PROJECT_STATUS.PLANNING,
     PROJECT_STATUS.IN_PROGRESS,
