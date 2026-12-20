@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://task-management-system-ls75.onrender.com/"
+      "destination": "https://task-management-system-ls75.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

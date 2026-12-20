@@ -5,5 +5,10 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   devtools: false,
+  server: {
+    proxy: {
+      "/api": "http://localhost:5000",
+    },
+  },
   plugins: [react(), tailwindcss()],
 });
