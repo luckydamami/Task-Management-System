@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Spinner from "../components/ui/Spinner.jsx";
 import { Outlet } from "react-router-dom";
 import { LayoutDashboard } from "lucide-react";
 
@@ -17,7 +19,9 @@ function AuthLayout() {
           </p>
         </div>
 
-        <Outlet />
+        <Suspense fallback={<Spinner className="min-h-64 w-full" />}>
+          <Outlet />
+        </Suspense>
 
         <p className="mt-6 text-center text-xs text-slate-500">
           &copy; {new Date().getFullYear()} TaskFlow

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -16,8 +17,10 @@ function ProjectForm({ project, onSubmit, onCancel }) {
   const savedDeadline = project?.endDate
     ? new Date(project.endDate).toLocaleDateString("sv-SE")
     : "";
-  const earliestDeadline = new Date(project?.startDate || Date.now())
-    .toLocaleDateString("sv-SE");
+  const [today] = useState(() => new Date().toLocaleDateString("sv-SE"));
+  const earliestDeadline = project?.startDate
+    ? new Date(project.startDate).toLocaleDateString("sv-SE")
+    : today;
 
   const {
     register,

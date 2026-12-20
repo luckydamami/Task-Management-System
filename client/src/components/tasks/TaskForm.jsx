@@ -9,7 +9,7 @@ import { taskSchema } from "../../features/tasks/taskValidation.js";
 import {
   TASK_STATUS,
   TASK_PRIORITY,
-  TASK_STATUS_OPTIONS,
+  getTaskStatusOptions,
   TASK_PRIORITY_OPTIONS,
 } from "../../constants/taskConstants.js";
 
@@ -79,7 +79,7 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
             className={fieldClass}
             {...register("status")}
           >
-            {TASK_STATUS_OPTIONS.map((option) => (
+            {getTaskStatusOptions(task?.status).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

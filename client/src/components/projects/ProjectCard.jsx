@@ -10,6 +10,8 @@ import { ROUTES } from "../../constants/routes.js";
 import { PROJECT_STATUS_VARIANTS } from "../../constants/projectConstants.js";
 
 function ProjectCard({ project, onEdit, onDelete }) {
+  const isOwner = project.role === "owner";
+  const canEdit = isOwner || project.role === "manager";
   const progress = project.totalTasks
     ? Math.min(
         100,
@@ -26,23 +28,27 @@ function ProjectCard({ project, onEdit, onDelete }) {
         </div>
 
         <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label={`Edit ${project.name}`}
-            onClick={() => onEdit(project)}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary"
-          >
-            <Pencil size={17} />
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              aria-label={`Edit ${project.name}`}
+              onClick={() => onEdit(project)}
+              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary"
+            >
+              <Pencil size={17} />
+            </button>
+          )}
 
-          <button
-            type="button"
-            aria-label={`Delete ${project.name}`}
-            onClick={() => onDelete(project)}
-            className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-danger"
-          >
-            <Trash2 size={17} />
-          </button>
+          {isOwner && (
+            <button
+              type="button"
+              aria-label={`Delete ${project.name}`}
+              onClick={() => onDelete(project)}
+              className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-danger"
+            >
+              <Trash2 size={17} />
+            </button>
+          )}
         </div>
       </div>
 

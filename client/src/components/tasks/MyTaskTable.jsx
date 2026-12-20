@@ -6,7 +6,7 @@ import Badge from "../ui/Badge.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
 import {
-  TASK_STATUS_OPTIONS,
+  getTaskStatusOptions,
   TASK_PRIORITY_VARIANTS,
 } from "../../constants/taskConstants.js";
 
@@ -85,7 +85,7 @@ function MyTaskTable({
                     }
                     className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-primary disabled:opacity-50"
                   >
-                    {TASK_STATUS_OPTIONS.map((option) => (
+                    {getTaskStatusOptions(task.status).map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>

@@ -6,7 +6,7 @@ import Badge from "../ui/Badge.jsx";
 
 import {
   TASK_PRIORITY_VARIANTS,
-  TASK_STATUS_OPTIONS,
+  getTaskStatusOptions,
 } from "../../constants/taskConstants.js";
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
@@ -119,7 +119,7 @@ export function TaskCardContent({
             onChange={(event) => onMoveTask(task._id, event.target.value)}
             className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
           >
-            {TASK_STATUS_OPTIONS.map((option) => (
+            {getTaskStatusOptions(task.status).map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>

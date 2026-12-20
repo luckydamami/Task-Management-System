@@ -281,6 +281,9 @@ function ProjectTasks({ projectId }) {
       };
 
       if (editingTask) {
+        if (data.status !== editingTask.status) {
+          payload.status = data.status;
+        }
         if (data.assignedTo !== (editingTask.assignedTo || "")) {
           payload.assignedTo = data.assignedTo || null;
         }
