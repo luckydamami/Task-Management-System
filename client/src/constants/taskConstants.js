@@ -19,6 +19,20 @@ export const TASK_STATUS_OPTIONS = [
   { label: "Completed", value: TASK_STATUS.COMPLETED },
 ];
 
+const nextStatuses = {
+  [TASK_STATUS.TODO]: [TASK_STATUS.IN_PROGRESS],
+  [TASK_STATUS.IN_PROGRESS]: [TASK_STATUS.TODO, TASK_STATUS.IN_REVIEW, TASK_STATUS.COMPLETED],
+  [TASK_STATUS.IN_REVIEW]: [TASK_STATUS.IN_PROGRESS, TASK_STATUS.COMPLETED],
+  [TASK_STATUS.COMPLETED]: [TASK_STATUS.IN_PROGRESS],
+};
+
+export const getTaskStatusOptions = (current) => {
+  if (!current) return TASK_STATUS_OPTIONS;
+  return TASK_STATUS_OPTIONS.filter(({ value }) =>
+    value === current || nextStatuses[current]?.includes(value)
+  );
+};
+
 export const TASK_PRIORITY_OPTIONS = [
   { label: "Low", value: TASK_PRIORITY.LOW },
   { label: "Medium", value: TASK_PRIORITY.MEDIUM },

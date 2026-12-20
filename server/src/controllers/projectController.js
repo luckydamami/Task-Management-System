@@ -101,10 +101,27 @@ export const getProjects = asyncHandler(async (req, res) => {
     Project.countDocuments(filter),
   ]);
 
-  const result = projects.map((project) => ({
-    ...project,
-    role: roleMap.get(project._id.toString()),
-  }));
+  const counts = await Task.aggregate([
+    { $match: { projectId: { $in: projects.map((project) => project._id) } } },
+    {
+      $group: {
+        _id: "$projectId",
+        totalTasks: { $sum: 1 },
+        completedTasks: { $sum: { $cond: [{ $eq: ["$status", "completed"] }, 1, 0] } },
+      },
+    },
+  ]);
+  const countsByProject = new Map(counts.map((item) => [String(item._id), item]));
+  const result = projects.map((project) => {
+    const id = String(project._id);
+    const stats = countsByProject.get(id);
+    return {
+      ...project,
+      role: roleMap.get(id),
+      totalTasks: stats?.totalTasks ?? 0,
+      completedTasks: stats?.completedTasks ?? 0,
+    };
+  });
 
   res.status(200).json({
     success: true,

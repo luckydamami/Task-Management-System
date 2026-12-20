@@ -2,7 +2,7 @@ import { Pencil, Trash2, CalendarDays, Eye, UserPlus } from "lucide-react";
 import Badge from "../ui/Badge.jsx";
 import {
   TASK_STATUS,
-  TASK_STATUS_OPTIONS,
+  getTaskStatusOptions,
   TASK_PRIORITY_VARIANTS,
 } from "../../constants/taskConstants.js";
 
@@ -90,7 +90,7 @@ function TaskTable({
                     }
                     className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium outline-none focus:border-primary"
                   >
-                    {TASK_STATUS_OPTIONS.map((option) => (
+                    {getTaskStatusOptions(task.status).map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>

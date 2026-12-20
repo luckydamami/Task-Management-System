@@ -22,7 +22,11 @@ const extractProject = (response) => {
     throw new Error("Invalid project response from server.");
   }
 
-  return project;
+  return {
+    ...project,
+    ...response.data?.statistics,
+    ...(response.data?.role && { role: response.data.role }),
+  };
 };
 
 // GET ALL PROJECTS
