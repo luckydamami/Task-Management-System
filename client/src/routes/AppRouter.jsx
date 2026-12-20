@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
@@ -6,24 +7,19 @@ import PublicRoute from "./PublicRoute.jsx";
 import AuthLayout from "../layouts/AuthLayout.jsx";
 import DashboardLayout from "../layouts/DashboardLayout.jsx";
 
-import Login from "../pages/auth/Login.jsx";
-import Register from "../pages/auth/Register.jsx";
-
-import Dashboard from "../pages/dashboard/Dashboard.jsx";
-
-import Projects from "../pages/projects/Projects.jsx";
-import ProjectDetails from "../pages/projects/ProjectDetails.jsx";
-
-import MyTasks from "../pages/tasks/MyTasks.jsx";
 import NotFound from "../pages/NotFound.jsx";
 import { useSelector } from "react-redux";
 
 import { ROUTES } from "../constants/routes.js";
 
-function AppRouter() {
-  // Temporary authentication state for routing tests.
-  // Replace with Redux authentication state in Step 8.4.
+const Login = lazy(() => import("../pages/auth/Login.jsx"));
+const Register = lazy(() => import("../pages/auth/Register.jsx"));
+const Dashboard = lazy(() => import("../pages/dashboard/Dashboard.jsx"));
+const Projects = lazy(() => import("../pages/projects/Projects.jsx"));
+const ProjectDetails = lazy(() => import("../pages/projects/ProjectDetails.jsx"));
+const MyTasks = lazy(() => import("../pages/tasks/MyTasks.jsx"));
 
+function AppRouter() {
   const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
 
   return (

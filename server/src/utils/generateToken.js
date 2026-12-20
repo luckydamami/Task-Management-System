@@ -6,7 +6,9 @@ export const getCookieOptions = () => {
 
     secure: process.env.NODE_ENV === "production",
 
-    sameSite: "lax",
+    sameSite: process.env.NODE_ENV === "production" && process.env.COOKIE_CROSS_SITE === "true"
+      ? "none"
+      : "lax",
 
     path: "/",
   };

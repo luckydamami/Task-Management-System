@@ -3,7 +3,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import projectRoutes from "./routes/projectRoutes.js";
-import taskRoutes, { myTaskRouter } from "./routes/taskRoutes.js";
+import { myTaskRouter } from "./routes/taskRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import ApiError from "./utils/ApiError.js";
@@ -12,7 +12,22 @@ import commentRoutes from "./routes/commentRoutes.js";
 
 const app = express();
 
-const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+const production = process.env.NODE_ENV === "production";
+if (production && !process.env.CLIENT_URL) {
+  throw new Error("CLIENT_URL is required in production");
+}
+const client = new URL(process.env.CLIENT_URL || "http://localhost:5173");
+if (production && client.protocol !== "https:") {
+  throw new Error("Set CLIENT_URL to the HTTPS frontend origin");
+}
+const clientUrl = client.origin;
+if (process.env.TRUST_PROXY_HOPS) {
+  const hops = Number(process.env.TRUST_PROXY_HOPS);
+  if (!Number.isSafeInteger(hops) || hops < 0) {
+    throw new Error("TRUST_PROXY_HOPS must be a non-negative integer");
+  }
+  app.set("trust proxy", hops);
+}
 
 // Security middleware
 app.use(helmet());

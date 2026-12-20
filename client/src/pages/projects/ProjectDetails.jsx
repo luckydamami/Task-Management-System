@@ -108,7 +108,7 @@ function ProjectDetails() {
 
       {/* Project Header */}
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="break-words text-2xl font-bold md:text-3xl">
             {project.name}
           </h1>
@@ -131,7 +131,12 @@ function ProjectDetails() {
           <button
             key={tab.value}
             type="button"
-            onClick={() => setActiveTab(tab.value)}
+            onClick={() => {
+              if (tab.value === "overview" && activeTab !== "overview") {
+                setRefreshKey((previous) => previous + 1);
+              }
+              setActiveTab(tab.value);
+            }}
             className={`whitespace-nowrap border-b-2 px-1 py-3 text-sm font-medium ${
               activeTab === tab.value
                 ? "border-primary text-primary"

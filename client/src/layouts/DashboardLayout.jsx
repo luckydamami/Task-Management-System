@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import Spinner from "../components/ui/Spinner.jsx";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "../components/layout/Sidebar.jsx";
@@ -34,7 +35,9 @@ function DashboardLayout() {
         />
 
         <main className="w-full min-w-0 p-3 sm:p-4 md:p-6 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<Spinner className="min-h-64 w-full" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>
