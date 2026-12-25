@@ -24,7 +24,9 @@ export const logoutApi = async () => {
 
 // Get authenticated user
 export const getMeApi = async () => {
-  const response = await axiosInstance.get(API_ENDPOINTS.AUTH.ME);
+  const response = await axiosInstance.get(API_ENDPOINTS.AUTH.ME, {
+    timeout: 60_000,
+  });
 
   return response.data;
 };
