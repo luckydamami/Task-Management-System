@@ -1,8 +1,10 @@
-# TaskFlow
+<img src="client/public/flowpilot_logo.png" width="96" alt="" />
+
+# Flow-Pilot
 
 **[Open the live app](https://taskflow-ecru-nine.vercel.app) · [Check API health](https://taskflow-ecru-nine.vercel.app/api/health) · [Run locally](#run-locally)**
 
-TaskFlow is a MERN application for teams that manage work across multiple projects. A project owner can assign a task, a teammate can move it through review on a Kanban board, and both can discuss the work on the task itself.
+Flow-Pilot is a MERN application for teams that manage work across multiple projects. A project owner can assign a task, a teammate can move it through review on a Kanban board, and both can discuss the work on the task itself.
 
 Each project has its own team and permissions. The same person can manage a website launch and contribute as a member on a separate project.
 
@@ -52,8 +54,8 @@ Use Node.js 24, npm, Git and a MongoDB Atlas development database or a local Mon
 Run the following commands in PowerShell.
 
 ```powershell
-git clone https://github.com/luckydamami/Task-Management-System.git
-Set-Location Task-Management-System
+git clone https://github.com/luckydamami/Task-Management-System.git Flow-Pilot
+Set-Location Flow-Pilot
 npm --prefix server install
 npm --prefix client install
 ```
@@ -72,7 +74,7 @@ Create `server/.env` and replace the placeholder values with your own credential
 NODE_ENV=development
 PORT=5000
 CLIENT_URL=http://localhost:5173
-MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/taskflow_dev?retryWrites=true&w=majority
+MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/flowpilot_dev?retryWrites=true&w=majority
 JWT_SECRET=<replace-with-generated-secret>
 JWT_EXPIRES_IN=7d
 COOKIE_EXPIRES_IN=7

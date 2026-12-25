@@ -2,7 +2,7 @@ export const mockMembers = [
   {
     _id: "user-1",
     name: "Lucky",
-    email: "demo@taskflow.com",
+    email: "demo@flow-pilot.example",
   },
   {
     _id: "user-2",

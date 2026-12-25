@@ -28,7 +28,7 @@ export const recentProjects = [
   },
   {
     _id: "2",
-    name: "TaskFlow Application",
+    name: "Flow-Pilot Application",
     status: "in-progress",
     totalTasks: 12,
     completedTasks: 6,
@@ -61,7 +61,7 @@ export const upcomingTasks = [
   {
     _id: "2",
     title: "Design Dashboard UI",
-    projectName: "TaskFlow Application",
+    projectName: "Flow-Pilot Application",
     priority: "medium",
     status: "todo",
     dueDate: getUpcomingDate(4),

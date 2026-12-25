@@ -10,7 +10,7 @@ export const projectMockData = [
   },
   {
     _id: "2",
-    name: "TaskFlow Application",
+    name: "Flow-Pilot Application",
     description: "Project and team management application.",
     status: "in-progress",
     totalTasks: 12,

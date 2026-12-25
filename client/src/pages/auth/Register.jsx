@@ -58,7 +58,7 @@ function Register() {
   };
 
   return (
-    <Card title="Create an account" description="Get started with TaskFlow.">
+    <Card title="Create an account" description="Get started with Flow-Pilot.">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input
           label="Full Name"

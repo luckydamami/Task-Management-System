@@ -52,6 +52,7 @@ function AuthInitializer({ children }) {
   if (sessionError) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center">
+        <img src="/flowpilot_logo.png" alt="Flow-Pilot" className="size-16" />
         <AlertCircle size={40} className="text-danger" />
 
         <h2 className="text-xl font-semibold">Unable to verify your session</h2>
@@ -73,11 +74,11 @@ function AuthInitializer({ children }) {
   if (!initialized || initializing) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
-        <Spinner size="lg" />
+        <img src="/flowpilot_logo.png" alt="" className="size-16" />
 
-        <h2 className="text-lg font-semibold text-slate-900">TaskFlow</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Flow-Pilot</h2>
 
-        <p className="text-sm text-slate-500">Verifying your session...</p>
+        <Spinner label="Verifying your session..." />
       </div>
     );
   }

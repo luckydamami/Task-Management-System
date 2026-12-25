@@ -55,7 +55,7 @@ function Login() {
   };
 
   return (
-    <Card title="Welcome back" description="Sign in to your TaskFlow account.">
+    <Card title="Welcome back" description="Sign in to your Flow-Pilot account.">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <Input
           label="Email Address"

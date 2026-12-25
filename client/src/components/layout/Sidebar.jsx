@@ -54,11 +54,9 @@ function Sidebar({ isOpen, onClose }) {
             onClick={onClose}
             className="flex items-center gap-3"
           >
-            <div className="rounded-lg bg-primary p-2 text-white">
-              <LayoutDashboard size={22} />
-            </div>
+            <img src="/flowpilot_logo.png" alt="" className="size-11" />
 
-            <span className="text-xl font-bold">TaskFlow</span>
+            <span className="text-xl font-bold">Flow-Pilot</span>
           </Link>
 
           <button
@@ -108,7 +106,7 @@ function Sidebar({ isOpen, onClose }) {
 
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold">
-                {user?.name || "TaskFlow User"}
+                {user?.name || "Flow-Pilot User"}
               </p>
 
               <p className="text-xs text-slate-500">My workspace</p>

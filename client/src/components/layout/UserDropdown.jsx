@@ -89,7 +89,7 @@ function UserDropdown() {
           {/* User Information */}
           <div className="border-b border-slate-200 p-4">
             <p className="truncate text-sm font-semibold">
-              {user?.name || "TaskFlow User"}
+              {user?.name || "Flow-Pilot User"}
             </p>
 
             <p className="mt-1 truncate text-xs text-slate-500">

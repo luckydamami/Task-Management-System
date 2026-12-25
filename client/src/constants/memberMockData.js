@@ -4,7 +4,7 @@ export const mockUsers = [
   {
     _id: "user-1",
     name: "Lucky",
-    email: "demo@taskflow.com",
+    email: "demo@flow-pilot.example",
   },
   {
     _id: "user-2",
@@ -35,7 +35,7 @@ export const memberMockData = [
     projectId: project._id,
     userId: "user-1",
     name: "Lucky",
-    email: "demo@taskflow.com",
+    email: "demo@flow-pilot.example",
     role: "owner",
     joinedAt: project.createdAt,
   })),
