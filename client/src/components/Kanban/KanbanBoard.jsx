@@ -18,12 +18,14 @@ import {
   GripVertical,
   Lock,
   AlertCircle,
+  AlertTriangle,
+  CircleCheck,
+  Info,
+  LoaderCircle,
 } from "lucide-react";
 
 import KanbanColumn from "./KanbanColumns.jsx";
-
 import { TaskCardContent } from "./KanbanTaskCard.jsx";
-
 import Modal from "../ui/Modal.jsx";
 import TaskDetails from "../tasks/TaskDetails.jsx";
 
@@ -33,7 +35,8 @@ import { KANBAN_COLUMNS } from "../../constants/kanbanConstants.js";
 import toast from "react-hot-toast";
 import EmptyState from "../ui/EmptyState.jsx";
 import Card from "../ui/Card.jsx";
-import Spinner from "../ui/Spinner.jsx";
+import Skeleton from "../ui/Skeleton.jsx";
+import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 
 import { TASK_STATUS_OPTIONS } from "../../constants/taskConstants.js";
@@ -145,8 +148,31 @@ function KanbanBoard({ projectId }) {
   // Loading State
   if (loading) {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Spinner size={32} label="Loading Kanban board..." />
+      <div
+        className="min-w-0 space-y-5"
+        role="status"
+        aria-label="Loading Kanban board"
+      >
+        <Skeleton className="h-28 rounded-2xl" />
+
+        <Skeleton className="h-24 rounded-2xl" />
+
+        <div className="overflow-x-auto pb-4">
+          <div className="grid min-w-[1120px] grid-cols-4 gap-4">
+            {KANBAN_COLUMNS.map((column) => (
+              <div
+                key={column.id}
+                className="space-y-3 rounded-2xl border border-border bg-background p-3"
+              >
+                <Skeleton className="h-10 rounded-xl" />
+
+                {Array.from({ length: 3 }, (_, index) => (
+                  <Skeleton key={index} className="h-48 rounded-xl" />
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -178,61 +204,104 @@ function KanbanBoard({ projectId }) {
   return (
     <div className="min-w-0 space-y-5">
       {/* Board Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <LayoutGrid size={22} className="text-primary" />
+      <Card>
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <LayoutGrid size={27} />
+            </div>
 
-            <h2 className="text-xl font-semibold">Kanban Board</h2>
+            <div>
+              <h2 className="text-xl font-bold text-text-primary">
+                Kanban Board
+              </h2>
+
+              <p className="mt-1 text-sm text-text-secondary">
+                Visualize and manage your project workflow.
+              </p>
+            </div>
           </div>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Drag tasks between columns to update their status.
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant="primary">
+              <ListTodo size={14} />
+              {totalTasks} Total Tasks
+            </Badge>
+
+            <Badge variant="success">
+              <CircleCheck size={14} />
+              {completedTasks} Completed
+            </Badge>
+          </div>
+        </header>
+      </Card>
+
+      {/* Board Instructions */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+        <div className="flex items-start gap-3">
+          <Info size={19} className="shrink-0 text-primary" />
+
+          <div>
+            <p className="text-sm font-semibold text-text-primary">
+              Workflow Management
+            </p>
+
+            <p className="mt-1 text-xs text-text-secondary">
+              {isArchived
+                ? "This board is available in read-only mode."
+                : "Drag tasks between columns or use the Move To dropdown."}
+            </p>
+
+            {currentRole === "member" && !isArchived && (
+              <p className="mt-1 text-xs text-text-secondary">
+                You can only move tasks assigned to you.
+              </p>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-          <ListTodo size={18} />
-
-          <span>{totalTasks} Total Tasks</span>
-        </div>
-      </header>
-
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
-        <p className="text-xs text-slate-500">
-          Drag tasks or use the Move To dropdown.
-        </p>
-
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium capitalize text-primary">
-          {currentRole}
-        </span>
+        <Badge variant="primary" dot>
+          <span className="capitalize">{currentRole}</span>
+        </Badge>
       </div>
-
-      {currentRole === "member" && !isArchived && (
-        <p className="text-xs text-slate-500">
-          You can only move tasks assigned to you.
-        </p>
-      )}
 
       {/* Archived Project */}
       {isArchived && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
+        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+          <AlertTriangle size={20} className="shrink-0" />
           This project is archived. The board is read-only.
-        </p>
+        </div>
       )}
 
+      {/* Task Updating State */}
       {isMoving && (
-        <div className="rounded-lg bg-indigo-50 p-3 text-sm text-primary">
+        <div
+          role="status"
+          className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-primary"
+        >
+          <LoaderCircle size={19} className="animate-spin" />
           Updating task status...
         </div>
       )}
 
       {/* Project Progress */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-medium">Project Progress</p>
+      <Card>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold text-text-primary">
+              Project Progress
+            </h3>
 
-          <span className="text-sm font-semibold text-primary">
+            <p className="mt-1 text-xs text-text-secondary">
+              {completedTasks} of {totalTasks} tasks completed
+            </p>
+          </div>
+
+          <span
+            className={`text-2xl font-extrabold tabular-nums ${
+              progress === 100 ? "text-success" : "text-primary"
+            }`}
+          >
             {progress}%
           </span>
         </div>
@@ -243,19 +312,18 @@ function KanbanBoard({ projectId }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          className="h-2.5 overflow-hidden rounded-full bg-slate-100"
+          className="h-3 overflow-hidden rounded-full bg-border"
         >
           <div
-            className="h-full rounded-full bg-primary transition-all duration-300"
+            className={`h-full rounded-full transition-all duration-500 ${
+              progress === 100
+                ? "bg-success"
+                : "bg-linear-to-r from-primary to-secondary"
+            }`}
             style={{ width: `${progress}%` }}
           />
         </div>
-
-        <p className="mt-2 text-xs text-slate-500">
-          {completedTasks} of {totalTasks} tasks completed
-        </p>
-      </div>
-
+      </Card>
       {/* Drag and Drop Context */}
       <DndContext
         sensors={sensors}
@@ -271,7 +339,7 @@ function KanbanBoard({ projectId }) {
         }}
       >
         <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain pb-4">
-          <div className="grid min-w-[1120px] grid-cols-4 gap-3 xl:gap-4">
+          <div className="grid min-w-[1120px] grid-cols-4 items-stretch gap-4">
             {KANBAN_COLUMNS.map((column) => {
               const columnTasks = projectTasks.filter(
                 (task) => task.status === column.id,
@@ -302,7 +370,9 @@ function KanbanBoard({ projectId }) {
                 members={projectMembers}
                 isOverlay={true}
                 dragHandle={
-                  <GripVertical size={18} className="text-slate-400" />
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <GripVertical size={20} />
+                  </div>
                 }
               />
             ) : null}

@@ -1,8 +1,16 @@
 import { useDraggable } from "@dnd-kit/core";
 
-import { GripVertical, CalendarDays, Eye, UserRound, Lock } from "lucide-react";
+import {
+  GripVertical,
+  CalendarDays,
+  Eye,
+  UserRound,
+  Lock,
+  ArrowRightLeft,
+} from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
+import Select from "../ui/Select.jsx";
 
 import {
   TASK_PRIORITY_VARIANTS,
@@ -10,6 +18,23 @@ import {
 } from "../../constants/taskConstants.js";
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
+
+// Generate avatar initials
+const getInitials = (name) =>
+  name
+    ?.trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("") || "U";
+
+// Priority accent colors
+const priorityAccents = {
+  low: "bg-slate-400",
+  medium: "bg-info",
+  high: "bg-warning",
+  urgent: "bg-danger",
+};
 
 // Presentational component
 export function TaskCardContent({
@@ -27,113 +52,132 @@ export function TaskCardContent({
 
   return (
     <article
-      className={`min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 ${
+      className={`group relative min-w-0 overflow-hidden rounded-2xl border bg-surface ${
         isOverlay
-          ? "cursor-grabbing shadow-xl ring-2 ring-primary"
-          : "shadow-sm hover:shadow-md"
+          ? "pointer-events-none cursor-grabbing border-primary shadow-2xl ring-2 ring-primary/30"
+          : "border-border shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-md"
       }`}
     >
-      {/* Priority and Drag Handle */}
-      <div className="flex items-center justify-between gap-2">
-        <Badge variant={TASK_PRIORITY_VARIANTS[task.priority]}>
-          <span className="capitalize">{task.priority}</span>
-        </Badge>
-
-        {dragHandle}
-      </div>
-
-      {/* Task Information */}
-      <div>
-        <h3 className="break-words text-sm font-semibold text-slate-900">
-          {task.title}
-        </h3>
-
-        <p className="mt-2 line-clamp-2 break-words text-xs leading-relaxed text-slate-500">
-          {task.description || "No description provided"}
-        </p>
-      </div>
-
-      {/* Due Date */}
+      {/* Priority Accent */}
       <div
-        className={`flex flex-wrap items-center gap-2 text-xs ${
-          overdue ? "font-medium text-danger" : "text-slate-500"
+        className={`absolute inset-y-0 left-0 w-1 ${
+          priorityAccents[task.priority] || "bg-border"
         }`}
-      >
-        <CalendarDays size={15} />
+      />
 
-        <span>{formatTaskDate(task.dueDate)}</span>
+      <div className="space-y-4 p-4 pl-5">
+        {/* Priority and Drag Handle */}
+        <div className="flex items-center justify-between gap-2">
+          <Badge
+            variant={TASK_PRIORITY_VARIANTS[task.priority] || "default"}
+            dot
+          >
+            <span className="capitalize">{task.priority}</span>
+          </Badge>
 
-        {overdue && <Badge variant="danger">Overdue</Badge>}
-      </div>
+          {dragHandle}
+        </div>
 
-      {/* Assignee */}
-      <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-        <div className="flex min-w-0 items-center gap-2">
-          {assignee ? (
-            <>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-primary">
-                {assignee.name.charAt(0).toUpperCase()}
-              </div>
+        {/* Task Information */}
+        <div className="min-w-0">
+          <h3 className="break-words text-sm font-bold leading-relaxed text-text-primary">
+            {task.title}
+          </h3>
 
-              <span className="truncate text-xs text-slate-600">
-                {assignee.name}
-              </span>
-            </>
-          ) : (
-            <>
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-                <UserRound size={15} />
-              </div>
+          <p className="mt-2 line-clamp-2 break-words text-xs leading-relaxed text-text-secondary">
+            {task.description || "No description provided."}
+          </p>
+        </div>
 
-              <span className="text-xs text-slate-400">Unassigned</span>
-            </>
+        {/* Due Date */}
+        <div
+          className={`flex flex-wrap items-center gap-2 rounded-lg p-2.5 text-xs ${
+            overdue
+              ? "bg-danger/5 font-medium text-danger"
+              : "bg-background text-text-secondary"
+          }`}
+        >
+          <CalendarDays size={15} className="shrink-0" />
+
+          <span>{formatTaskDate(task.dueDate)}</span>
+
+          {overdue && <Badge variant="danger">Overdue</Badge>}
+        </div>
+
+        {/* Assignee and View Action */}
+        <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {assignee ? (
+              <>
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                  {getInitials(assignee.name)}
+                </div>
+
+                <div className="min-w-0">
+                  <p className="text-[10px] text-text-secondary">Assigned To</p>
+
+                  <p
+                    title={assignee.name}
+                    className="truncate text-xs font-semibold text-text-primary"
+                  >
+                    {assignee.name}
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-text-secondary">
+                  <UserRound size={17} />
+                </div>
+
+                <span className="text-xs text-text-secondary">Unassigned</span>
+              </>
+            )}
+          </div>
+
+          {!isOverlay && (
+            <button
+              type="button"
+              title="View Task"
+              aria-label={`View ${task.title}`}
+              onClick={() => onView(task)}
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-colors duration-200 hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <Eye size={18} />
+            </button>
           )}
         </div>
 
+        {/* Accessible Status Control */}
         {!isOverlay && (
-          <button
-            type="button"
-            aria-label={`View ${task.title}`}
-            onClick={() => onView(task)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-indigo-50 hover:text-primary"
-          >
-            <Eye size={17} />
-          </button>
+          <div className="space-y-2 border-t border-border pt-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-text-secondary">
+              <ArrowRightLeft size={14} />
+              Move To
+            </div>
+
+            <Select
+              aria-label={`Move ${task.title} to status`}
+              value={task.status}
+              disabled={disabled}
+              onChange={(event) => onMoveTask(task._id, event.target.value)}
+            >
+              {getTaskStatusOptions(task.status).map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+
+            {disabled && (
+              <div className="flex items-center gap-2 rounded-lg bg-background p-2 text-[11px] text-text-secondary">
+                <Lock size={13} className="shrink-0" />
+                Status update restricted
+              </div>
+            )}
+          </div>
         )}
       </div>
-
-      {/* Accessible status control */}
-      {!isOverlay && (
-        <div className="border-t border-slate-100 pt-3">
-          <label
-            htmlFor={`move-${task._id}`}
-            className="mb-1.5 block text-xs font-medium text-slate-500"
-          >
-            Move To
-          </label>
-
-          <select
-            id={`move-${task._id}`}
-            value={task.status}
-            disabled={disabled}
-            onChange={(event) => onMoveTask(task._id, event.target.value)}
-            className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-60"
-          >
-            {getTaskStatusOptions(task.status).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          {disabled && (
-            <div className="mt-2 flex items-center gap-1 text-xs text-slate-400">
-              <Lock size={12} />
-              Status update restricted
-            </div>
-          )}
-        </div>
-      )}
     </article>
   );
 }
@@ -161,7 +205,12 @@ function KanbanTaskCard({
     });
 
   return (
-    <div ref={setNodeRef} className={isDragging ? "opacity-30" : ""}>
+    <div
+      ref={setNodeRef}
+      className={`rounded-2xl transition-opacity duration-200 ${
+        isDragging ? "opacity-30" : "opacity-100"
+      }`}
+    >
       <TaskCardContent
         task={task}
         members={members}
@@ -175,12 +224,13 @@ function KanbanTaskCard({
             {...attributes}
             {...listeners}
             disabled={disabled}
+            title={disabled ? "Task movement restricted" : "Drag task"}
             aria-label={
               disabled ? "Task movement restricted" : `Drag ${task.title}`
             }
-            className="flex h-11 w-11 shrink-0 touch-none cursor-grab items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-11 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-text-secondary transition-colors duration-200 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {disabled ? <Lock size={17} /> : <GripVertical size={18} />}
+            {disabled ? <Lock size={17} /> : <GripVertical size={20} />}
           </button>
         }
       />

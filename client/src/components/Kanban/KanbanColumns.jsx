@@ -1,7 +1,15 @@
 import { useDroppable } from "@dnd-kit/core";
-import { Inbox } from "lucide-react";
+
+import { Inbox, Circle, Clock, Eye, CircleCheck } from "lucide-react";
 
 import KanbanTaskCard from "./KanbanTaskCard.jsx";
+
+const columnIcons = {
+  todo: Circle,
+  "in-progress": Clock,
+  "in-review": Eye,
+  completed: CircleCheck,
+};
 
 function KanbanColumn({
   column,
@@ -23,36 +31,46 @@ function KanbanColumn({
     disabled,
   });
 
+  const Icon = columnIcons[column.id] || Circle;
+
   return (
     <section
       ref={setNodeRef}
       aria-label={column.title}
-      className={`min-h-[450px] min-w-0 rounded-xl border p-3 transition-colors ${
-        isOver
-          ? "border-primary bg-indigo-50 ring-2 ring-indigo-200"
-          : "border-slate-200 bg-slate-100"
+      className={`min-h-[480px] min-w-0 overflow-hidden rounded-2xl border transition-all duration-200 ${
+        isOver && !disabled
+          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+          : "border-border bg-background"
       }`}
     >
-      {/* Column Color */}
-      <div className={`mb-4 h-1 rounded-full ${column.color}`} />
+      {/* Column Accent */}
+      <div className={`h-1 ${column.color}`} />
 
       {/* Column Header */}
-      <div className="mb-4 flex items-center justify-between gap-2 px-1">
-        <div className="flex items-center gap-2">
-          <span className={`h-2.5 w-2.5 rounded-full ${column.color}`} />
+      <header className="border-b border-border bg-surface p-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div
+              className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${column.background} ${column.textColor}`}
+            >
+              <Icon size={19} />
+            </div>
 
-          <h3 className="text-sm font-semibold text-slate-700">
-            {column.title}
-          </h3>
+            <h3 className="text-sm font-bold text-text-primary">
+              {column.title}
+            </h3>
+          </div>
+
+          <span
+            className={`rounded-lg px-2.5 py-1 text-xs font-bold tabular-nums ${column.background} ${column.textColor}`}
+          >
+            {tasks.length}
+          </span>
         </div>
-
-        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600">
-          {tasks.length}
-        </span>
-      </div>
+      </header>
 
       {/* Task Cards */}
-      <div className="space-y-3">
+      <div className="space-y-3 p-3">
         {tasks.map((task) => (
           <KanbanTaskCard
             key={task._id}
@@ -64,14 +82,32 @@ function KanbanColumn({
           />
         ))}
 
-        {/* Empty State */}
+        {/* Empty Column */}
         {tasks.length === 0 && (
-          <div className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 p-4">
-            <Inbox size={25} className="text-slate-400" />
+          <div
+            className={`flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
+              isOver && !disabled
+                ? "border-primary bg-primary/10"
+                : "border-border bg-surface/50"
+            }`}
+          >
+            <div
+              className={`flex size-12 items-center justify-center rounded-xl ${column.background} ${column.textColor}`}
+            >
+              <Inbox size={24} />
+            </div>
 
-            <p className="text-xs font-medium text-slate-500">
-              {isOver ? "Drop task here" : "No tasks"}
-            </p>
+            <div>
+              <p className="text-sm font-semibold text-text-primary">
+                {isOver && !disabled ? "Drop task here" : "No tasks yet"}
+              </p>
+
+              <p className="mt-1 text-xs text-text-secondary">
+                {disabled
+                  ? "This column is read-only."
+                  : "Move tasks to this column."}
+              </p>
+            </div>
           </div>
         )}
       </div>
