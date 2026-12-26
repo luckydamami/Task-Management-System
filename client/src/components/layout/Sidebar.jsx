@@ -5,6 +5,7 @@ import { LayoutDashboard, FolderKanban, ListTodo, X } from "lucide-react";
 
 import Brand from "../common/Brand.jsx";
 import { ROUTES } from "../../constants/routes.js";
+import { getInitials } from "../../utils/getInitials.js";
 
 const navigation = [
   {
@@ -37,6 +38,21 @@ function Sidebar({ isOpen, onClose }) {
     return () => trigger?.focus();
   }, [isOpen]);
 
+  const handleSidebarKeyDown = (event) => {
+    if (event.key !== "Tab" || !isOpen || !closeButtonRef.current?.offsetWidth) {
+      return;
+    }
+
+    const controls = event.currentTarget.querySelectorAll("a[href], button");
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+
+    if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  };
+
   return (
     <>
       {/* Mobile Overlay */}
@@ -51,6 +67,7 @@ function Sidebar({ isOpen, onClose }) {
       {/* Sidebar */}
       <aside
         id="workspace-sidebar"
+        onKeyDown={handleSidebarKeyDown}
         className={`
           fixed inset-y-0 left-0 z-50
           flex w-64 flex-col
@@ -138,7 +155,7 @@ function Sidebar({ isOpen, onClose }) {
         <div className="shrink-0 border-t border-border p-4">
           <div className="flex items-center gap-3 rounded-xl bg-background p-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-text">
-              {user?.name?.charAt(0).toUpperCase() || "U"}
+              {getInitials(user?.name)}
             </div>
 
             <div className="min-w-0 flex-1">

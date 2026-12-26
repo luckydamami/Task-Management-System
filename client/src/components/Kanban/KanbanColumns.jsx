@@ -37,9 +37,9 @@ function KanbanColumn({
     <section
       ref={setNodeRef}
       aria-label={column.title}
-      className={`min-h-[480px] min-w-0 overflow-hidden rounded-2xl border transition-all duration-200 ${
+      className={`min-h-[480px] min-w-0 overflow-hidden rounded-2xl border motion-safe:transition-all motion-safe:duration-200 ${
         isOver && !disabled
-          ? "border-primary bg-primary/5 ring-2 ring-primary/20"
+          ? "border-focus-ring bg-primary/10 ring-2 ring-inset ring-focus-ring"
           : "border-border bg-background"
       }`}
     >
@@ -85,10 +85,8 @@ function KanbanColumn({
         {/* Empty Column */}
         {tasks.length === 0 && (
           <div
-            className={`flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
-              isOver && !disabled
-                ? "border-primary bg-primary/10"
-                : "border-border bg-surface/50"
+            className={`flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed bg-surface p-4 text-center motion-safe:transition-colors ${
+              isOver && !disabled ? "border-focus-ring" : "border-border"
             }`}
           >
             <div

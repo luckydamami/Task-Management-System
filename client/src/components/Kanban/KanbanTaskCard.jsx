@@ -22,10 +22,10 @@ import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
 
 // Priority accent colors
 const priorityAccents = {
-  low: "bg-slate-400",
-  medium: "bg-info",
+  low: "bg-text-secondary",
+  medium: "bg-info-text",
   high: "bg-warning",
-  urgent: "bg-danger",
+  urgent: "bg-danger-text",
 };
 
 // Presentational component
@@ -44,10 +44,11 @@ export function TaskCardContent({
 
   return (
     <article
+      aria-hidden={isOverlay || undefined}
       className={`group relative min-w-0 overflow-hidden rounded-2xl border bg-surface ${
         isOverlay
-          ? "pointer-events-none cursor-grabbing border-primary shadow-2xl ring-2 ring-primary/30"
-          : "border-border shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-md"
+          ? "pointer-events-none cursor-grabbing border-focus-ring shadow-xl ring-2 ring-focus-ring/40"
+          : "border-border shadow-sm motion-safe:transition-all motion-safe:duration-200 hover:border-primary-text/30 hover:shadow-md"
       }`}
     >
       {/* Priority Accent */}
@@ -85,7 +86,7 @@ export function TaskCardContent({
         <div
           className={`flex flex-wrap items-center gap-2 rounded-lg p-2.5 text-xs ${
             overdue
-              ? "bg-danger/5 font-medium text-danger"
+              ? "bg-danger-bg font-medium text-danger-text"
               : "bg-background text-text-secondary"
           }`}
         >
@@ -101,7 +102,7 @@ export function TaskCardContent({
           <div className="flex min-w-0 items-center gap-2.5">
             {assignee ? (
               <>
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-text">
                   {getInitials(assignee.name)}
                 </div>
 
@@ -133,7 +134,7 @@ export function TaskCardContent({
               title="View Task"
               aria-label={`View ${task.title}`}
               onClick={() => onView(task)}
-              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-colors duration-200 hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-primary"
+              className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary-text motion-safe:transition-colors motion-safe:duration-200 hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-focus-ring"
             >
               <Eye size={18} />
             </button>
@@ -189,6 +190,7 @@ function KanbanTaskCard({
       data: {
         type: "task",
         taskId: task._id,
+        title: task.title,
         status: task.status,
         projectId: task.projectId,
       },
@@ -199,8 +201,8 @@ function KanbanTaskCard({
   return (
     <div
       ref={setNodeRef}
-      className={`rounded-2xl transition-opacity duration-200 ${
-        isDragging ? "opacity-30" : "opacity-100"
+      className={`rounded-2xl motion-safe:transition-opacity motion-safe:duration-200 ${
+        isDragging ? "opacity-50 ring-2 ring-focus-ring" : "opacity-100"
       }`}
     >
       <TaskCardContent
@@ -220,7 +222,7 @@ function KanbanTaskCard({
             aria-label={
               disabled ? "Task movement restricted" : `Drag ${task.title}`
             }
-            className="flex size-11 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-text-secondary transition-colors duration-200 hover:bg-primary/10 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-11 shrink-0 touch-none cursor-grab items-center justify-center rounded-xl text-text-secondary motion-safe:transition-colors motion-safe:duration-200 enabled:hover:bg-primary/10 enabled:hover:text-primary-text focus-visible:ring-2 focus-visible:ring-focus-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:bg-background"
           >
             {disabled ? <Lock size={17} /> : <GripVertical size={20} />}
           </button>

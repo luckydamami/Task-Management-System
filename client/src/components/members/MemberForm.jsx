@@ -122,7 +122,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
       {/* Form Header */}
       {isEditing ? (
         <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-4">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary-text">
             {getInitials(member?.name)}
           </div>
 
@@ -143,8 +143,8 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-3 rounded-xl border border-primary/10 bg-primary/5 p-4">
-          <div className="rounded-xl bg-primary/10 p-3 text-primary">
+        <div className="flex items-center gap-3 rounded-xl border border-primary-text/10 bg-primary/5 p-4">
+          <div className="rounded-xl bg-primary/10 p-3 text-primary-text">
             <UserPlus size={23} />
           </div>
 
@@ -153,7 +153,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
               Expand Your Team
             </h3>
 
-            <p className="mt-1 text-xs text-text-secondary">
+            <p className="mt-1 text-xs text-neutral-text">
               Add an existing user or create a new team account.
             </p>
           </div>
@@ -187,7 +187,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
           </Select>
 
           {loadError && (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" className="text-xs text-danger-text">
               {loadError}
             </p>
           )}
@@ -251,7 +251,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
 
       {/* Role Information */}
       <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
-        <ShieldCheck size={19} className="shrink-0 text-primary" />
+        <ShieldCheck size={19} className="shrink-0 text-primary-text" />
 
         <div className="space-y-1 text-xs leading-relaxed text-text-secondary">
           <p>
@@ -267,7 +267,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
 
       {currentRole === "manager" && (
         <div className="flex items-center gap-2 text-xs text-text-secondary">
-          <Info size={15} className="shrink-0 text-primary" />
+          <Info size={15} className="shrink-0 text-primary-text" />
           Managers can only add normal members.
         </div>
       )}
@@ -276,7 +276,7 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
       {errors.root && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger"
+          className="flex items-start gap-2 rounded-xl border border-danger-text/20 bg-danger-bg p-3 text-sm text-danger-text"
         >
           <AlertCircle size={18} className="shrink-0" />
           {errors.root.message}

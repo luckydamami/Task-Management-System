@@ -12,9 +12,9 @@ import Badge from "../ui/Badge.jsx";
 import { MEMBER_ROLE_VARIANTS } from "../../constants/memberConstants.js";
 
 const avatarStyles = {
-  owner: "bg-purple-100 text-purple-700",
-  manager: "bg-primary/10 text-primary",
-  member: "bg-secondary/10 text-teal-700",
+  owner: "bg-purple-text/10 text-purple-text",
+  manager: "bg-primary/10 text-primary-text",
+  member: "bg-secondary/10 text-secondary-text",
 };
 
 const formatDate = (date) =>
@@ -39,7 +39,7 @@ function MemberIdentity({ member, currentUserId }) {
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="break-words font-semibold text-text-primary">
+          <p className="wrap-anywhere font-semibold text-text-primary">
             {member.name}
           </p>
 
@@ -84,7 +84,7 @@ function MemberActions({ member, currentRole, readOnly, onEdit, onRemove }) {
           title="Edit role"
           aria-label={`Edit role of ${member.name}`}
           onClick={() => onEdit(member)}
-          className="rounded-lg p-2.5 text-text-secondary transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+          className="rounded-lg p-2.5 text-text-secondary motion-safe:transition-colors hover:bg-primary/10 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-focus-ring"
         >
           <Pencil size={17} />
         </button>
@@ -96,7 +96,7 @@ function MemberActions({ member, currentRole, readOnly, onEdit, onRemove }) {
           title="Remove member"
           aria-label={`Remove ${member.name}`}
           onClick={() => onRemove(member)}
-          className="rounded-lg p-2.5 text-text-secondary transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger"
+          className="rounded-lg p-2.5 text-text-secondary motion-safe:transition-colors hover:bg-danger-bg hover:text-danger-text focus-visible:outline-2 focus-visible:outline-danger-text"
         >
           <UserMinus size={17} />
         </button>
@@ -150,7 +150,7 @@ function MemberTable({
             {members.map((member) => (
               <tr
                 key={member._id}
-                className="transition-colors duration-200 hover:bg-primary/5"
+                className="motion-safe:transition-colors motion-safe:duration-200 hover:bg-background"
               >
                 <td className="px-5 py-4">
                   <MemberIdentity

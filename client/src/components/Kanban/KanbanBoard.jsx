@@ -41,6 +41,22 @@ import Button from "../ui/Button.jsx";
 
 import { TASK_STATUS_OPTIONS } from "../../constants/taskConstants.js";
 
+const boardGrid = "grid grid-cols-[repeat(4,minmax(15rem,1fr))] gap-4";
+
+const columnName = (id) =>
+  KANBAN_COLUMNS.find((column) => column.id === id)?.title ?? "a column";
+
+const announcements = {
+  onDragStart: ({ active }) => `Picked up ${active.data.current?.title || "task"}.`,
+  onDragOver: ({ over }) =>
+    over ? `Over ${columnName(over.id)}.` : "Outside a column.",
+  onDragEnd: ({ active, over }) =>
+    over
+      ? `Dropped ${active.data.current?.title || "task"} on ${columnName(over.id)}.`
+      : "No column selected. Task unchanged.",
+  onDragCancel: () => "Drag cancelled. Task unchanged.",
+};
+
 // Collision detection
 const collisionDetection = (args) => {
   if (args.pointerCoordinates) {
@@ -158,7 +174,7 @@ function KanbanBoard({ projectId }) {
         <Skeleton className="h-24 rounded-2xl" />
 
         <div className="overflow-x-auto pb-4">
-          <div className="grid min-w-[1120px] grid-cols-4 gap-4">
+          <div className={boardGrid}>
             {KANBAN_COLUMNS.map((column) => (
               <div
                 key={column.id}
@@ -207,7 +223,7 @@ function KanbanBoard({ projectId }) {
       <Card>
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text">
               <LayoutGrid size={27} />
             </div>
 
@@ -239,7 +255,7 @@ function KanbanBoard({ projectId }) {
       {/* Board Instructions */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div className="flex items-start gap-3">
-          <Info size={19} className="shrink-0 text-primary" />
+          <Info size={19} className="shrink-0 text-primary-text" />
 
           <div>
             <p className="text-sm font-semibold text-text-primary">
@@ -267,7 +283,7 @@ function KanbanBoard({ projectId }) {
 
       {/* Archived Project */}
       {isArchived && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-text/20 bg-warning-bg p-4 text-sm text-warning-text">
           <AlertTriangle size={20} className="shrink-0" />
           This project is archived. The board is read-only.
         </div>
@@ -277,9 +293,9 @@ function KanbanBoard({ projectId }) {
       {isMoving && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm text-primary"
+          className="flex items-center gap-3 rounded-xl border border-primary-text/20 bg-primary/5 p-3 text-sm text-primary-text"
         >
-          <LoaderCircle size={19} className="animate-spin" />
+          <LoaderCircle size={19} className="motion-safe:animate-spin" />
           Updating task status...
         </div>
       )}
@@ -299,7 +315,7 @@ function KanbanBoard({ projectId }) {
 
           <span
             className={`text-2xl font-extrabold tabular-nums ${
-              progress === 100 ? "text-success" : "text-primary"
+              progress === 100 ? "text-success-text" : "text-primary-text"
             }`}
           >
             {progress}%
@@ -315,10 +331,10 @@ function KanbanBoard({ projectId }) {
           className="h-3 overflow-hidden rounded-full bg-border"
         >
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
+            className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
               progress === 100
-                ? "bg-success"
-                : "bg-linear-to-r from-primary to-secondary"
+                ? "bg-success-text"
+                : "bg-linear-to-r from-primary-text to-secondary-text"
             }`}
             style={{ width: `${progress}%` }}
           />
@@ -332,14 +348,20 @@ function KanbanBoard({ projectId }) {
         onDragEnd={handleDragEnd}
         onDragCancel={handleDragCancel}
         accessibility={{
+          announcements,
           screenReaderInstructions: {
             draggable:
               "Press Space to pick up a task. Use arrow keys to move it. Press Space to drop or Escape to cancel. You can also use the Move To dropdown.",
           },
         }}
       >
-        <div className="w-full min-w-0 overflow-x-auto overscroll-x-contain pb-4">
-          <div className="grid min-w-[1120px] grid-cols-4 items-stretch gap-4">
+        <div
+          role="region"
+          aria-label="Kanban columns"
+          tabIndex={0}
+          className="w-full min-w-0 overflow-x-auto overscroll-x-contain pb-4 focus-visible:outline-2 focus-visible:outline-focus-ring"
+        >
+          <div className={boardGrid}>
             {KANBAN_COLUMNS.map((column) => {
               const columnTasks = projectTasks.filter(
                 (task) => task.status === column.id,
@@ -363,14 +385,18 @@ function KanbanBoard({ projectId }) {
 
         {/* Dragging Preview */}
         {createPortal(
-          <DragOverlay dropAnimation={null} zIndex={1000}>
+          <DragOverlay
+            dropAnimation={null}
+            zIndex={1000}
+            className="motion-reduce:transition-none!"
+          >
             {activeTask ? (
               <TaskCardContent
                 task={activeTask}
                 members={projectMembers}
                 isOverlay={true}
                 dragHandle={
-                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
                     <GripVertical size={20} />
                   </div>
                 }

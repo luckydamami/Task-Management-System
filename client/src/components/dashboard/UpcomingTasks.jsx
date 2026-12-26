@@ -6,6 +6,7 @@ import Badge from "../ui/Badge.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 
 import { ROUTES } from "../../constants/routes.js";
+import { isTaskOverdue } from "../../utils/taskUtils.js";
 
 const priorityVariants = {
   low: "default",
@@ -32,11 +33,22 @@ function TaskPriority({ priority }) {
   );
 }
 
-function TaskDueDate({ date }) {
+function TaskDueDate({ task }) {
+  const overdue = isTaskOverdue(task);
+
   return (
-    <div className="flex items-center gap-2 whitespace-nowrap text-xs font-medium text-text-secondary">
-      <CalendarDays size={16} className="shrink-0" />
-      {formatDate(date)}
+    <div
+      className={`flex items-center gap-2 whitespace-nowrap text-xs font-medium ${
+        overdue
+          ? "text-danger-text"
+          : "text-text-secondary group-hover:text-neutral-text"
+      }`}
+    >
+      <CalendarDays size={16} className="shrink-0" aria-hidden="true" />
+      <span>
+        {formatDate(task.dueDate)}
+        {overdue && <span className="block font-semibold">Overdue</span>}
+      </span>
     </div>
   );
 }
@@ -58,12 +70,12 @@ function UpcomingTasks({ tasks = [] }) {
 
         <Link
           to={ROUTES.MY_TASKS}
-          className="group flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+          className="group flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary-text motion-safe:transition-colors hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           View my tasks
           <ArrowRight
             size={16}
-            className="transition-transform motion-safe:group-hover:translate-x-1"
+            className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
           />
         </Link>
       </div>
@@ -99,21 +111,21 @@ function UpcomingTasks({ tasks = [] }) {
                 {tasks.map((task) => (
                   <tr
                     key={task._id}
-                    className="group transition-colors duration-300 hover:bg-primary/5"
+                    className="group motion-safe:transition-colors motion-safe:duration-300 hover:bg-primary/5"
                   >
                     <td className="px-4 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition-transform duration-300 motion-safe:group-hover:scale-110">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110">
                           <ListTodo size={18} />
                         </div>
 
-                        <span className="font-semibold text-text-primary">
+                        <span className="wrap-anywhere font-semibold text-text-primary">
                           {task.title}
                         </span>
                       </div>
                     </td>
 
-                    <td className="px-4 py-4 text-text-secondary">
+                    <td className="wrap-anywhere px-4 py-4 text-text-secondary group-hover:text-neutral-text">
                       {task.projectName}
                     </td>
 
@@ -122,7 +134,7 @@ function UpcomingTasks({ tasks = [] }) {
                     </td>
 
                     <td className="px-4 py-4">
-                      <TaskDueDate date={task.dueDate} />
+                      <TaskDueDate task={task} />
                     </td>
                   </tr>
                 ))}
@@ -135,10 +147,10 @@ function UpcomingTasks({ tasks = [] }) {
             {tasks.map((task) => (
               <div
                 key={task._id}
-                className="rounded-xl border border-border p-4 transition-colors duration-300 hover:border-primary/30 hover:bg-primary/5"
+                className="group rounded-xl border border-border p-4 motion-safe:transition-colors motion-safe:duration-300 hover:border-primary-text/30 hover:bg-primary/5"
               >
                 <div className="flex items-start gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
                     <ListTodo size={20} />
                   </div>
 
@@ -147,7 +159,7 @@ function UpcomingTasks({ tasks = [] }) {
                       {task.title}
                     </h3>
 
-                    <div className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+                    <div className="mt-2 flex items-center gap-2 text-xs text-text-secondary group-hover:text-neutral-text">
                       <FolderKanban size={14} className="shrink-0" />
 
                       <span className="min-w-0 break-words">
@@ -159,7 +171,7 @@ function UpcomingTasks({ tasks = [] }) {
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
                   <TaskPriority priority={task.priority} />
-                  <TaskDueDate date={task.dueDate} />
+                  <TaskDueDate task={task} />
                 </div>
               </div>
             ))}

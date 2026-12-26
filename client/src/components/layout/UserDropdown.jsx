@@ -66,12 +66,23 @@ function UserDropdown() {
   };
 
   return (
-    <div ref={dropdownRef} className="relative">
+    <div
+      ref={dropdownRef}
+      className="relative"
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+          setIsOpen(false);
+        }
+      }}
+    >
       {/* Background Blur Overlay */}
       {isOpen && (
         <div
           aria-hidden="true"
-          onClick={() => setIsOpen(false)}
+          onClick={() => {
+            setIsOpen(false);
+            buttonRef.current?.focus();
+          }}
           className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm"
         />
       )}
