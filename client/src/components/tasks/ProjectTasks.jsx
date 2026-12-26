@@ -10,7 +10,11 @@ import {
   Search,
   SlidersHorizontal,
   X,
+  UserPlus,
+  Trash2,
+  Save,
 } from "lucide-react";
+import Select from "../ui/Select.jsx";
 import toast from "react-hot-toast";
 
 import StatCard from "../dashboard/StatCard.jsx";
@@ -94,9 +98,10 @@ function ProjectTasks({ projectId }) {
   const isArchived = project?.status === "archived";
 
   const currentRole = members.find((member) => member._id === user?._id)?.role;
-  const assignableMembers = currentRole === "manager"
-    ? members.filter((member) => member.role === "member")
-    : members;
+  const assignableMembers =
+    currentRole === "manager"
+      ? members.filter((member) => member.role === "member")
+      : members;
 
   const canManageTasks = Boolean(
     !membersLoading &&
@@ -489,7 +494,8 @@ function ProjectTasks({ projectId }) {
                 {statsLoading ? (
                   <Skeleton className="h-6 w-10" />
                 ) : (
-                  !statsError && totalTasks != null && (
+                  !statsError &&
+                  totalTasks != null && (
                     <Badge variant="primary">{totalTasks}</Badge>
                   )
                 )}
@@ -530,7 +536,9 @@ function ProjectTasks({ projectId }) {
         >
           <AlertCircle size={20} aria-hidden="true" />
           <div className="min-w-0 flex-auto space-y-1 break-words">
-            {membersError && <p>Unable to load project members. {membersError}</p>}
+            {membersError && (
+              <p>Unable to load project members. {membersError}</p>
+            )}
             {statsError && <p>Unable to load task statistics. {statsError}</p>}
           </div>
           <Button variant="outline" size="sm" onClick={refreshTasks}>
@@ -566,7 +574,11 @@ function ProjectTasks({ projectId }) {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h3 className="flex items-center gap-2 font-semibold text-text-primary">
-            <SlidersHorizontal size={19} className="text-primary" aria-hidden="true" />
+            <SlidersHorizontal
+              size={19}
+              className="text-primary"
+              aria-hidden="true"
+            />
             Search & Filters
           </h3>
           {hasFilters && (
@@ -590,12 +602,16 @@ function ProjectTasks({ projectId }) {
             setPriority(value);
             setPage(1);
           }}
+          onReset={resetFilters}
         />
 
         {hasFilters && !searchPending && !loading && !error && (
           <p role="status" className="mt-4 text-xs text-text-secondary">
             Matching tasks — {totalItems}
-            {totalTasks != null && !statsLoading && !statsError && ` of ${totalTasks}`}
+            {totalTasks != null &&
+              !statsLoading &&
+              !statsError &&
+              ` of ${totalTasks}`}
           </p>
         )}
       </Card>
@@ -683,6 +699,11 @@ function ProjectTasks({ projectId }) {
         isOpen={isFormOpen}
         onClose={closeForm}
         title={editingTask ? "Edit Task" : "Create Task"}
+        description={
+          editingTask
+            ? "Manage your existing task information."
+            : "Add a new task to your project."
+        }
         size="lg"
       >
         {isFormOpen && (
@@ -703,36 +724,70 @@ function ProjectTasks({ projectId }) {
           if (!mutationLoading) setAssigningTask(null);
         }}
         title="Assign Task"
+        description="Manage task ownership."
         size="sm"
       >
-        <div className="space-y-4">
-          <select
-            aria-label="Assign task to member"
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 p-4">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <UserPlus size={21} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs text-text-secondary">Selected Task</p>
+
+              <p className="mt-1 break-words font-semibold text-text-primary">
+                {assigningTask?.title}
+              </p>
+            </div>
+          </div>
+
+          <Select
+            label="Team Member"
             value={assigneeId}
             disabled={mutationLoading}
             onChange={(event) => setAssigneeId(event.target.value)}
-            className="w-full rounded-lg border border-slate-300 p-3 text-sm"
           >
             <option value="">Unassigned</option>
-            {assigningTask?.assignedTo && !assignableMembers.some((member) => member._id === assigningTask.assignedTo) && (
-              <option value={assigningTask.assignedTo}>Keep current assignee</option>
-            )}
+
+            {assigningTask?.assignedTo &&
+              !assignableMembers.some(
+                (member) => member._id === assigningTask.assignedTo,
+              ) && (
+                <option value={assigningTask.assignedTo}>
+                  Keep current assignee
+                </option>
+              )}
 
             {assignableMembers.map((member) => (
               <option key={member._id} value={member._id}>
                 {member.name}
               </option>
             ))}
-          </select>
+          </Select>
 
-          <Button
-            className="w-full"
-            loading={mutationLoading}
-            disabled={mutationLoading || !canManageTasks || assigneeId === (assigningTask?.assignedTo || "")}
-            onClick={handleSaveAssignment}
-          >
-            Save Assignment
-          </Button>
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
+            <Button
+              variant="outline"
+              disabled={mutationLoading}
+              onClick={() => setAssigningTask(null)}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              loading={mutationLoading}
+              disabled={
+                mutationLoading ||
+                !canManageTasks ||
+                assigneeId === (assigningTask?.assignedTo || "")
+              }
+              onClick={handleSaveAssignment}
+            >
+              <Save size={17} />
+              Save Assignment
+            </Button>
+          </div>
         </div>
       </Modal>
 
@@ -743,15 +798,32 @@ function ProjectTasks({ projectId }) {
           if (!mutationLoading) setDeletingTask(null);
         }}
         title="Delete Task"
+        description="This action cannot be undone."
         size="sm"
       >
-        <div className="space-y-4">
-          <p className="text-sm text-slate-600">
-            Are you sure you want to delete{" "}
-            <strong>{deletingTask?.title}</strong>?
-          </p>
+        <div className="space-y-5">
+          <div className="flex items-start gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger/10 text-danger">
+              <Trash2 size={22} />
+            </div>
 
-          <div className="flex justify-end gap-2">
+            <div className="min-w-0">
+              <p className="font-semibold text-danger">
+                Permanently Delete Task
+              </p>
+
+              <p className="mt-2 break-words text-sm text-text-primary">
+                {deletingTask?.title}
+              </p>
+
+              <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+                Are you sure you want to delete this task? This action is
+                permanent.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
             <Button
               variant="outline"
               disabled={mutationLoading}
@@ -763,10 +835,11 @@ function ProjectTasks({ projectId }) {
             <Button
               variant="danger"
               loading={mutationLoading}
-              disabled={mutationLoading || !canManageTasks}
+              disabled={!canManageTasks}
               onClick={handleDelete}
             >
-              Delete
+              <Trash2 size={17} />
+              Delete Task
             </Button>
           </div>
         </div>

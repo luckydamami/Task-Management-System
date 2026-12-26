@@ -1,12 +1,14 @@
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
+
+import Card from "../ui/Card.jsx";
+import Input from "../ui/Input.jsx";
+import Select from "../ui/Select.jsx";
+import Button from "../ui/Button.jsx";
 
 import {
   TASK_STATUS_OPTIONS,
   TASK_PRIORITY_OPTIONS,
 } from "../../constants/taskConstants.js";
-
-const selectClass =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary";
 
 function TaskFilters({
   search,
@@ -15,57 +17,81 @@ function TaskFilters({
   onSearchChange,
   onStatusChange,
   onPriorityChange,
+  onReset,
 }) {
-  return (
-    <div className="flex flex-col gap-3 xl:flex-row">
-      <div className="relative flex-1">
-        <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-        />
+  const hasFilters = Boolean(search) || status !== "all" || priority !== "all";
 
-        <input
-          type="search"
-          aria-label="Search tasks"
-          placeholder="Search tasks..."
-          value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary"
-        />
+  const handleReset = () => {
+    if (onReset) {
+      onReset();
+      return;
+    }
+
+    onSearchChange("");
+    onStatusChange("all");
+    onPriorityChange("all");
+  };
+
+  return (
+    <Card>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <SlidersHorizontal size={19} className="text-primary" />
+
+          <h3 className="font-semibold text-text-primary">Search & Filters</h3>
+        </div>
+
+        {hasFilters && (
+          <Button variant="outline" size="sm" onClick={handleReset}>
+            <X size={15} />
+            Reset Filters
+          </Button>
+        )}
       </div>
 
-      {/* Status Filter */}
-      <select
-        aria-label="Filter tasks by status"
-        value={status}
-        onChange={(event) => onStatusChange(event.target.value)}
-        className={selectClass}
-      >
-        <option value="all">All Statuses</option>
+      <div className="flex flex-col gap-3 xl:flex-row">
+        <div className="min-w-0 flex-1">
+          <Input
+            type="search"
+            aria-label="Search tasks"
+            placeholder="Search tasks..."
+            value={search}
+            startAdornment={<Search size={18} />}
+            onChange={(event) => onSearchChange(event.target.value)}
+          />
+        </div>
 
-        {TASK_STATUS_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:w-96">
+          <Select
+            aria-label="Filter tasks by status"
+            value={status}
+            onChange={(event) => onStatusChange(event.target.value)}
+          >
+            <option value="all">All Statuses</option>
 
-      {/* Priority Filter */}
-      <select
-        aria-label="Filter tasks by priority"
-        value={priority}
-        onChange={(event) => onPriorityChange(event.target.value)}
-        className={selectClass}
-      >
-        <option value="all">All Priorities</option>
+            {TASK_STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
 
-        {TASK_PRIORITY_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
+          <Select
+            aria-label="Filter tasks by priority"
+            value={priority}
+            onChange={(event) => onPriorityChange(event.target.value)}
+          >
+            <option value="all">All Priorities</option>
+
+            {TASK_PRIORITY_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+    </Card>
   );
 }
 

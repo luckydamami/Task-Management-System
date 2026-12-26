@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
-import { MessageSquare, AlertCircle } from "lucide-react";
+import {
+  MessageSquare,
+  AlertCircle,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 
 import CommentForm from "./CommentForm.jsx";
 import CommentItem from "./CommentItem.jsx";
 
 import EmptyState from "../ui/EmptyState.jsx";
-import Spinner from "../ui/Spinner.jsx";
+import Skeleton from "../ui/Skeleton.jsx";
+import Card from "../ui/Card.jsx";
+import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
 
 import {
@@ -187,11 +195,25 @@ function TaskComments({ projectId, taskId }) {
     }
   };
 
-  // Loading state
   if (loading || activeProjectId !== projectId || activeTaskId !== taskId) {
     return (
-      <div className="flex min-h-32 items-center justify-center">
-        <Spinner size="lg" />
+      <div className="space-y-4" role="status" aria-label="Loading comments">
+        <Skeleton className="h-8 w-40" />
+
+        {Array.from({ length: 3 }, (_, index) => (
+          <Card key={index}>
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-11 shrink-0 rounded-full" />
+
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-3 w-24" />
+              </div>
+            </div>
+
+            <Skeleton className="mt-4 h-14 w-full" />
+          </Card>
+        ))}
       </div>
     );
   }
@@ -215,20 +237,36 @@ function TaskComments({ projectId, taskId }) {
 
   return (
     <section className="space-y-5">
-      {/* Header */}
-      <div className="flex items-center gap-2">
-        <MessageSquare size={20} className="text-primary" />
+      {/* Comments Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <MessageSquare size={22} />
+          </div>
 
-        <h2 className="text-lg font-semibold">Comments ({totalComments})</h2>
+          <div>
+            <h2 className="text-lg font-bold text-text-primary">
+              Task Discussion
+            </h2>
+
+            <p className="text-xs text-text-secondary">
+              Collaborate with your project team.
+            </p>
+          </div>
+        </div>
+
+        <Badge variant="primary">{totalComments} Comments</Badge>
       </div>
 
       {/* Comments Listing */}
       {comments.length === 0 ? (
-        <EmptyState
-          icon={MessageSquare}
-          title="No comments yet"
-          description="Start a discussion about this task."
-        />
+        <Card>
+          <EmptyState
+            icon={MessageSquare}
+            title="No comments yet"
+            description="Start a discussion about this task."
+          />
+        </Card>
       ) : (
         <div className="space-y-4">
           {comments.map((comment) => (
@@ -246,17 +284,18 @@ function TaskComments({ projectId, taskId }) {
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-3">
           <Button
             variant="outline"
             size="sm"
             disabled={page <= 1}
             onClick={() => setPage((previous) => previous - 1)}
           >
+            <ChevronLeft size={16} />
             Previous
           </Button>
 
-          <span className="text-sm text-slate-500">
+          <span className="text-xs font-medium text-text-secondary">
             Page {page} of {totalPages}
           </span>
 
@@ -267,6 +306,7 @@ function TaskComments({ projectId, taskId }) {
             onClick={() => setPage((previous) => previous + 1)}
           >
             Next
+            <ChevronRight size={16} />
           </Button>
         </div>
       )}
@@ -276,10 +316,14 @@ function TaskComments({ projectId, taskId }) {
 
       {/* Membership Error */}
       {memberProjectId === projectId && memberError && (
-        <div className="space-y-2">
-          <p className="text-sm text-danger">
+        <div
+          role="alert"
+          className="space-y-3 rounded-xl border border-danger/20 bg-danger/5 p-4"
+        >
+          <div className="flex items-center gap-2 text-sm text-danger">
+            <AlertCircle size={18} />
             Unable to verify comment permissions.
-          </p>
+          </div>
 
           <Button
             size="sm"
@@ -291,11 +335,12 @@ function TaskComments({ projectId, taskId }) {
         </div>
       )}
 
-      {/* Archived Project Warning */}
+      {/* Archived Warning */}
       {isArchived && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
+        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+          <AlertTriangle size={19} className="shrink-0" />
           This project is archived. Comments are read-only.
-        </p>
+        </div>
       )}
     </section>
   );

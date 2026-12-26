@@ -1,8 +1,12 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
+import { ListTodo, Pencil, Plus, Save, Info } from "lucide-react";
+
 import Input from "../ui/Input.jsx";
 import Button from "../ui/Button.jsx";
+import Select from "../ui/Select.jsx";
+import Textarea from "../ui/Textarea.jsx";
 
 import { taskSchema } from "../../features/tasks/taskValidation.js";
 
@@ -13,12 +17,9 @@ import {
   TASK_PRIORITY_OPTIONS,
 } from "../../constants/taskConstants.js";
 
-const fieldClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100";
-
-const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
-
 function TaskForm({ task, members = [], onSubmit, onCancel }) {
+  const isEditing = Boolean(task);
+
   const {
     register,
     handleSubmit,
@@ -37,131 +38,123 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
   });
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      {/* Form Introduction */}
+      <div className="flex items-start gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          {isEditing ? <Pencil size={22} /> : <ListTodo size={24} />}
+        </div>
+
+        <div>
+          <h3 className="font-bold text-text-primary">
+            {isEditing ? "Update Task Information" : "Create a New Task"}
+          </h3>
+
+          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+            {isEditing
+              ? "Update task details, priority, status and assignment."
+              : "Define your task, set its priority and assign it to a team member."}
+          </p>
+        </div>
+      </div>
+
       {/* Task Title */}
       <Input
         label="Task Title"
-        placeholder="Enter task title"
+        placeholder="e.g. Implement JWT authentication"
+        startAdornment={<ListTodo size={18} />}
         error={errors.title?.message}
+        required
         {...register("title")}
       />
 
       {/* Description */}
-      <div>
-        <label htmlFor="task-description" className={labelClass}>
-          Description
-        </label>
-
-        <textarea
-          id="task-description"
-          rows={3}
-          placeholder="Describe your task..."
-          className={fieldClass}
-          {...register("description")}
-        />
-
-        {errors.description && (
-          <p className="mt-1 text-xs text-danger">
-            {errors.description.message}
-          </p>
-        )}
-      </div>
+      <Textarea
+        label="Description"
+        rows={4}
+        placeholder="Describe the task requirements and expected outcome..."
+        error={errors.description?.message}
+        {...register("description")}
+      />
 
       {/* Status and Priority */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="task-status" className={labelClass}>
-            Status
-          </label>
+        <Select
+          label="Status"
+          error={errors.status?.message}
+          required
+          {...register("status")}
+        >
+          {getTaskStatusOptions(task?.status).map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
 
-          <select
-            id="task-status"
-            className={fieldClass}
-            {...register("status")}
-          >
-            {getTaskStatusOptions(task?.status).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          {errors.status && (
-            <p className="mt-1 text-xs text-danger">{errors.status.message}</p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="task-priority" className={labelClass}>
-            Priority
-          </label>
-
-          <select
-            id="task-priority"
-            className={fieldClass}
-            {...register("priority")}
-          >
-            {TASK_PRIORITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-
-          {errors.priority && (
-            <p className="mt-1 text-xs text-danger">
-              {errors.priority.message}
-            </p>
-          )}
-        </div>
+        <Select
+          label="Priority"
+          error={errors.priority?.message}
+          required
+          {...register("priority")}
+        >
+          {TASK_PRIORITY_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
       </div>
 
-      {/* Task Assignment */}
-      <div>
-        <label htmlFor="task-assignee" className={labelClass}>
-          Assign To
-        </label>
-
-        <select
-          id="task-assignee"
-          className={fieldClass}
+      {/* Assignment and Due Date */}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Select
+          label="Assign To"
+          error={errors.assignedTo?.message}
           {...register("assignedTo")}
         >
           <option value="">Unassigned</option>
-          {task?.assignedTo && !members.some((member) => member._id === task.assignedTo) && (
-            <option value={task.assignedTo}>Keep current assignee</option>
-          )}
+
+          {task?.assignedTo &&
+            !members.some((member) => member._id === task.assignedTo) && (
+              <option value={task.assignedTo}>Keep current assignee</option>
+            )}
 
           {members.map((member) => (
             <option key={member._id} value={member._id}>
               {member.name}
             </option>
           ))}
-        </select>
+        </Select>
 
-        {errors.assignedTo && (
-          <p className="mt-1 text-xs text-danger">
-            {errors.assignedTo.message}
-          </p>
-        )}
+        <Input
+          label="Due Date"
+          type="date"
+          error={errors.dueDate?.message}
+          {...register("dueDate")}
+        />
       </div>
 
-      {/* Due Date */}
-      <Input
-        label="Due Date"
-        type="date"
-        error={errors.dueDate?.message}
-        {...register("dueDate")}
-      />
+      {/* Information */}
+      <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
+        <Info size={18} className="shrink-0 text-primary" />
+
+        <p className="text-xs leading-relaxed text-text-secondary">
+          Task assignment and due date are optional. You can update them later
+          according to your project permissions.
+        </p>
+      </div>
 
       {/* Form Actions */}
-      <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-        <Button variant="outline" onClick={onCancel}>
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+        <Button variant="outline" disabled={isSubmitting} onClick={onCancel}>
           Cancel
         </Button>
 
         <Button type="submit" loading={isSubmitting}>
-          {task ? "Save Changes" : "Create Task"}
+          {isEditing ? <Save size={18} /> : <Plus size={18} />}
+
+          {isEditing ? "Save Changes" : "Create Task"}
         </Button>
       </div>
     </form>

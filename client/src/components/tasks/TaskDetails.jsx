@@ -1,10 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
+import {
+  ListTodo,
+  Flag,
+  UserRound,
+  CalendarDays,
+  Clock,
+  CircleCheck,
+  FileText,
+  AlertCircle,
+  Layers,
+} from "lucide-react";
+
 import { fetchTaskById } from "../../features/tasks/taskThunks.js";
+
 import TaskComments from "../comments/TaskComments.jsx";
-import Spinner from "../ui/Spinner.jsx";
 import Badge from "../ui/Badge.jsx";
+import Card from "../ui/Card.jsx";
+import Button from "../ui/Button.jsx";
+import Skeleton from "../ui/Skeleton.jsx";
+import EmptyState from "../ui/EmptyState.jsx";
 
 import {
   TASK_STATUS_VARIANTS,
@@ -21,16 +37,36 @@ const formatDate = (date) => {
     timeZone: "UTC",
   });
 };
+
+function TaskDetailsSkeleton() {
+  return (
+    <div className="space-y-5" role="status" aria-label="Loading task details">
+      <Skeleton className="h-28 w-full rounded-2xl" />
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        {Array.from({ length: 6 }, (_, index) => (
+          <Skeleton key={index} className="h-20 rounded-xl" />
+        ))}
+      </div>
+
+      <Skeleton className="h-32 rounded-2xl" />
+    </div>
+  );
+}
+
 function TaskDetails({ projectId, taskId, projectMembers = [] }) {
   const dispatch = useDispatch();
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const { selectedTask, detailLoading, detailError } = useSelector(
     (state) => state.tasks,
   );
 
   useEffect(() => {
     const request = dispatch(fetchTaskById({ projectId, taskId }));
+
     return () => request.abort();
-  }, [dispatch, projectId, taskId]);
+  }, [dispatch, projectId, taskId, refreshKey]);
 
   const task =
     selectedTask?._id === taskId && selectedTask?.projectId === projectId
@@ -38,19 +74,26 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
       : null;
 
   if (detailLoading) {
-    return (
-      <div className="flex min-h-40 items-center justify-center">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <TaskDetailsSkeleton />;
   }
 
   if (detailError) {
-    return <p className="text-sm text-danger">{detailError}</p>;
+    return (
+      <EmptyState
+        icon={AlertCircle}
+        title="Unable to load task"
+        description={detailError}
+        action={
+          <Button onClick={() => setRefreshKey((previous) => previous + 1)}>
+            Try Again
+          </Button>
+        }
+      />
+    );
   }
 
   if (!task) {
-    return <p className="text-sm text-slate-500">Loading task details...</p>;
+    return <TaskDetailsSkeleton />;
   }
 
   const assignee = projectMembers.find(
@@ -60,66 +103,101 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
   const details = [
     {
       label: "Status",
+      icon: Layers,
       value: (
-        <Badge variant={TASK_STATUS_VARIANTS[task.status]}>
+        <Badge variant={TASK_STATUS_VARIANTS[task.status] || "default"} dot>
           <span className="capitalize">{task.status.replaceAll("-", " ")}</span>
         </Badge>
       ),
     },
     {
       label: "Priority",
+      icon: Flag,
       value: (
-        <Badge variant={TASK_PRIORITY_VARIANTS[task.priority]}>
+        <Badge variant={TASK_PRIORITY_VARIANTS[task.priority] || "default"} dot>
           <span className="capitalize">{task.priority}</span>
         </Badge>
       ),
     },
     {
       label: "Assigned To",
+      icon: UserRound,
       value:
         assignee?.name || (task.assignedTo ? "Unknown user" : "Unassigned"),
     },
     {
       label: "Due Date",
+      icon: CalendarDays,
       value: formatDate(task.dueDate),
     },
     {
       label: "Created At",
+      icon: Clock,
       value: formatDate(task.createdAt),
     },
     {
       label: "Completed At",
+      icon: CircleCheck,
       value: formatDate(task.completedAt),
     },
   ];
 
   return (
     <div className="space-y-6">
-      {/* Task Information */}
-      <div>
-        <h2 className="break-words text-2xl font-bold">{task.title}</h2>
+      {/* Task Header */}
+      <div className="flex items-start gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-5">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <ListTodo size={27} />
+        </div>
 
-        <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
-          {task.description || "No description provided."}
-        </p>
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Task Overview
+          </p>
+
+          <h2 className="mt-2 break-words text-xl font-bold text-text-primary sm:text-2xl">
+            {task.title}
+          </h2>
+        </div>
       </div>
 
       {/* Task Metadata */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {details.map((item) => (
           <div
             key={item.label}
-            className="rounded-lg border border-slate-100 bg-slate-50 p-3"
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
           >
-            <p className="text-xs text-slate-500">{item.label}</p>
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <item.icon size={19} />
+            </div>
 
-            <div className="mt-2 text-sm font-medium">{item.value}</div>
+            <div className="min-w-0">
+              <p className="text-xs text-text-secondary">{item.label}</p>
+
+              <div className="mt-1 break-words text-sm font-semibold text-text-primary">
+                {item.value}
+              </div>
+            </div>
           </div>
         ))}
       </div>
 
-      {/* Task Comments */}
-      <div className="border-t border-slate-200 pt-5">
+      {/* Description */}
+      <Card>
+        <div className="mb-3 flex items-center gap-2">
+          <FileText size={20} className="text-primary" />
+
+          <h3 className="font-semibold text-text-primary">Task Description</h3>
+        </div>
+
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-text-secondary">
+          {task.description || "No description provided."}
+        </p>
+      </Card>
+
+      {/* Comments */}
+      <div className="border-t border-border pt-6">
         <TaskComments
           key={`${projectId}-${taskId}`}
           projectId={projectId}
