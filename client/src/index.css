@@ -1,11 +1,15 @@
+@import "@fontsource-variable/plus-jakarta-sans";
 @import "tailwindcss";
 
 @theme {
   --color-primary: #4f46e5;
   --color-primary-hover: #4338ca;
+  --color-secondary: #14b8a6;
+  --color-secondary-hover: #0d9488;
 
   --color-background: #f8fafc;
   --color-surface: #ffffff;
+  --color-border: #e2e8f0;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #64748b;
@@ -15,7 +19,7 @@
   --color-danger: #dc2626;
   --color-info: #2563eb;
 
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -28,25 +32,18 @@
     color: var(--color-text-primary);
   }
 
+  #root {
+    min-height: 100vh;
+    width: 100%;
+    min-width: 0;
+  }
+
   button:not(:disabled) {
     cursor: pointer;
   }
 
   button:disabled {
     cursor: not-allowed;
-  }
-
-  ::selection {
-    background-color: #e0e7ff;
-    color: #4338ca;
-  }
-}
-
-@layer base {
-  #root {
-    min-height: 100vh;
-    width: 100%;
-    min-width: 0;
   }
 
   img,
@@ -60,5 +57,10 @@
   select,
   textarea {
     font-family: inherit;
+  }
+
+  ::selection {
+    background-color: #e0e7ff;
+    color: #4338ca;
   }
 }
