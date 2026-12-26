@@ -38,7 +38,7 @@ function Select({ label, error, id, children, className = "", ...props }) {
             ${
               error
                 ? "border-danger-text focus:ring-danger-text"
-                : "border-border focus:border-focus-ring focus:ring-focus-ring"
+                : "border-control-border focus:border-focus-ring focus:ring-focus-ring"
             }
             ${className}
           `}

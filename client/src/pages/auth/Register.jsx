@@ -122,7 +122,7 @@ function Register() {
           Already have an account?{" "}
           <Link
             to={ROUTES.LOGIN}
-            className="font-bold text-primary hover:underline"
+            className="font-bold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Sign In
           </Link>

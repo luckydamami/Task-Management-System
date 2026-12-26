@@ -37,7 +37,7 @@ function Textarea({ label, error, id, rows = 4, className = "", ...props }) {
           ${
             error
               ? "border-danger-text focus:ring-danger-text"
-              : "border-border focus:border-focus-ring focus:ring-focus-ring"
+              : "border-control-border focus:border-focus-ring focus:ring-focus-ring"
           }
           ${className}
         `}

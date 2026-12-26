@@ -60,7 +60,7 @@ function AuthLayout() {
             Great teamwork starts here.
           </h1>
 
-          <p className="mt-5 text-base leading-relaxed text-indigo-100">
+          <p className="mt-5 text-base leading-relaxed text-white">
             Manage projects, organize tasks and collaborate with your team — all
             in one place.
           </p>
@@ -80,13 +80,13 @@ function AuthLayout() {
           </div>
         </div>
 
-        <p className="relative text-sm text-indigo-200">
+        <p className="relative text-sm text-white">
           Plan. Collaborate. Deliver.
         </p>
       </aside>
 
       {/* Right Authentication Panel */}
-      <section className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 sm:px-10">
+      <section className="auth-panel flex min-h-dvh flex-col items-center justify-center bg-surface px-5 py-10 text-text-primary sm:px-10">
         <div className="w-full max-w-md">
           <Brand showTagline className="mb-10" />
 

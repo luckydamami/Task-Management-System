@@ -103,7 +103,7 @@ function Login() {
           New to FlowPilot?{" "}
           <Link
             to={ROUTES.REGISTER}
-            className="font-bold text-primary hover:underline"
+            className="font-bold text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Create an account
           </Link>

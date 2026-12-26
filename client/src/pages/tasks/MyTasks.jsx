@@ -274,7 +274,7 @@ function MyTasks() {
       {/* Page Header */}
       <Card>
         <div className="flex items-center gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary sm:size-16">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text sm:size-16">
             <ListTodo size={30} />
           </div>
 
@@ -319,10 +319,10 @@ function MyTasks() {
               setStatus("all");
               setPage(1);
             }}
-            className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-primary ${
+            className={`shrink-0 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-focus-ring ${
               activeTab === tab.value
                 ? "bg-primary text-white shadow-sm"
-                : "text-text-secondary hover:bg-primary/10 hover:text-primary"
+                : "text-text-secondary hover:bg-primary/10 hover:text-primary-text"
             }`}
           >
             {tab.label}
@@ -334,7 +334,7 @@ function MyTasks() {
       <Card>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal size={19} className="text-primary" />
+            <SlidersHorizontal size={19} className="text-primary-text" />
 
             <h2 className="font-semibold text-text-primary">
               Search & Filters
@@ -429,7 +429,7 @@ function MyTasks() {
       {statusError && (
         <p
           role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-danger"
+          className="rounded-lg bg-danger-bg p-3 text-sm text-danger-text"
         >
           {statusError}
         </p>
