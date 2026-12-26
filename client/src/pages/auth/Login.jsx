@@ -1,20 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { Mail, ArrowRight } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { loginUser } from "../../features/auth/authThunks.js";
+import { loginSchema } from "../../features/auth/authValidation.js";
+import { ROUTES } from "../../constants/routes.js";
 
-import Card from "../../components/ui/Card.jsx";
 import Input from "../../components/ui/Input.jsx";
 import Button from "../../components/ui/Button.jsx";
 import PasswordInput from "../../components/ui/PasswordInput.jsx";
-
-import { loginSchema } from "../../features/auth/authValidation.js";
-import { ROUTES } from "../../constants/routes.js";
 
 function Login() {
   const dispatch = useDispatch();
@@ -28,7 +25,6 @@ function Login() {
     formState: { errors },
   } = useForm({
     resolver: zodResolver(loginSchema),
-
     defaultValues: {
       email: "",
       password: "",
@@ -55,13 +51,27 @@ function Login() {
   };
 
   return (
-    <Card title="Welcome back" description="Sign in to your Flow-Pilot account.">
+    <div className="w-full">
+      {/* Page Heading */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">
+          Welcome back
+        </h1>
+
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+          Sign in to your FlowPilot workspace and continue managing your
+          projects.
+        </p>
+      </div>
+
+      {/* Login Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
         <Input
           label="Email Address"
           type="email"
-          placeholder="Enter your email"
+          placeholder="you@example.com"
           autoComplete="email"
+          startAdornment={<Mail size={18} />}
           error={errors.email?.message}
           {...register("email")}
         />
@@ -76,24 +86,30 @@ function Login() {
 
         <Button
           type="submit"
+          size="lg"
           loading={loading}
           disabled={loading}
-          className="w-full"
+          className="mt-2 w-full"
         >
           {loading ? "Signing in..." : "Sign In"}
+
+          {!loading && <ArrowRight size={18} />}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
-        Don't have an account?{" "}
-        <Link
-          to={ROUTES.REGISTER}
-          className="font-medium text-primary hover:underline"
-        >
-          Register
-        </Link>
-      </p>
-    </Card>
+      {/* Register Link */}
+      <div className="mt-8 border-t border-border pt-6 text-center">
+        <p className="text-sm text-text-secondary">
+          New to FlowPilot?{" "}
+          <Link
+            to={ROUTES.REGISTER}
+            className="font-bold text-primary hover:underline"
+          >
+            Create an account
+          </Link>
+        </p>
+      </div>
+    </div>
   );
 }
 

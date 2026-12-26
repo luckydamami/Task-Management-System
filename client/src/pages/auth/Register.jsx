@@ -1,29 +1,30 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useDispatch, useSelector } from "react-redux";
+import { User, Mail, ArrowRight } from "lucide-react";
+import toast from "react-hot-toast";
 
-import Card from "../../components/ui/Card.jsx";
+import { registerUser } from "../../features/auth/authThunks.js";
+import { registerSchema } from "../../features/auth/authValidation.js";
+import { ROUTES } from "../../constants/routes.js";
+
 import Input from "../../components/ui/Input.jsx";
 import Button from "../../components/ui/Button.jsx";
 import PasswordInput from "../../components/ui/PasswordInput.jsx";
 
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
-
-import { registerUser } from "../../features/auth/authThunks.js";
-
-import { registerSchema } from "../../features/auth/authValidation.js";
-import { ROUTES } from "../../constants/routes.js";
-
 function Register() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const loading = useSelector((state) => state.auth.loading);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
-
     defaultValues: {
       name: "",
       email: "",
@@ -31,11 +32,6 @@ function Register() {
       confirmPassword: "",
     },
   });
-
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-
-  const loading = useSelector((state) => state.auth.loading);
 
   const onSubmit = async (data) => {
     try {
@@ -58,12 +54,25 @@ function Register() {
   };
 
   return (
-    <Card title="Create an account" description="Get started with Flow-Pilot.">
+    <div className="w-full">
+      {/* Page Heading */}
+      <div className="mb-7">
+        <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">
+          Create your account
+        </h1>
+
+        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+          Get started with FlowPilot and bring your projects and team together.
+        </p>
+      </div>
+
+      {/* Registration Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input
           label="Full Name"
           placeholder="Enter your full name"
           autoComplete="name"
+          startAdornment={<User size={18} />}
           error={errors.name?.message}
           {...register("name")}
         />
@@ -71,8 +80,9 @@ function Register() {
         <Input
           label="Email Address"
           type="email"
-          placeholder="Enter your email"
+          placeholder="you@example.com"
           autoComplete="email"
+          startAdornment={<Mail size={18} />}
           error={errors.email?.message}
           {...register("email")}
         />
@@ -95,24 +105,30 @@ function Register() {
 
         <Button
           type="submit"
+          size="lg"
           loading={loading}
           disabled={loading}
-          className="w-full"
+          className="mt-2 w-full"
         >
           {loading ? "Creating account..." : "Create Account"}
+
+          {!loading && <ArrowRight size={18} />}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
-        Already have an account?{" "}
-        <Link
-          to={ROUTES.LOGIN}
-          className="font-medium text-primary hover:underline"
-        >
-          Sign In
-        </Link>
-      </p>
-    </Card>
+      {/* Login Link */}
+      <div className="mt-7 border-t border-border pt-6 text-center">
+        <p className="text-sm text-text-secondary">
+          Already have an account?{" "}
+          <Link
+            to={ROUTES.LOGIN}
+            className="font-bold text-primary hover:underline"
+          >
+            Sign In
+          </Link>
+        </p>
+      </div>
+    </div>
   );
 }
 
