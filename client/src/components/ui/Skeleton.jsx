@@ -3,7 +3,7 @@ function Skeleton({ className = "" }) {
     <div
       aria-hidden="true"
       className={`
-        rounded-lg bg-slate-200
+        rounded-lg bg-skeleton
         motion-safe:animate-pulse
         ${className}
       `}

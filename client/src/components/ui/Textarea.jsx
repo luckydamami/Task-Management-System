@@ -13,7 +13,7 @@ function Textarea({ label, error, id, rows = 4, className = "", ...props }) {
           className="block text-sm font-semibold text-text-primary"
         >
           {label}
-          {props.required && <span className="ml-1 text-danger">*</span>}
+          {props.required && <span className="ml-1 text-danger-text">*</span>}
         </label>
       )}
 
@@ -29,22 +29,22 @@ function Textarea({ label, error, id, rows = 4, className = "", ...props }) {
         }
         className={`
           w-full resize-y rounded-xl border
-          bg-surface px-3.5 py-2.5
+          bg-input px-3.5 py-2.5
           text-sm text-text-primary outline-none
-          placeholder:text-slate-400
-          transition-all duration-200 focus:ring-4
-          disabled:cursor-not-allowed disabled:opacity-60
+          placeholder:text-placeholder
+          motion-safe:transition-all motion-safe:duration-200 focus:ring-2
+          disabled:cursor-not-allowed disabled:bg-surface-hover disabled:text-neutral-text disabled:opacity-100
           ${
             error
-              ? "border-danger focus:ring-red-100"
-              : "border-border focus:border-primary focus:ring-primary/10"
+              ? "border-danger-text focus:ring-danger-text"
+              : "border-border focus:border-focus-ring focus:ring-focus-ring"
           }
           ${className}
         `}
       />
 
       {error && (
-        <p id={errorId} className="text-xs font-medium text-danger">
+        <p id={errorId} className="text-xs font-medium text-danger-text">
           {error}
         </p>
       )}

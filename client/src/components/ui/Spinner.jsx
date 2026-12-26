@@ -18,7 +18,7 @@ function Spinner({
       <LoaderCircle
         size={size === "lg" ? 24 : size}
         aria-hidden="true"
-        className="shrink-0 text-primary motion-safe:animate-spin"
+        className="shrink-0 text-primary-text motion-safe:animate-spin"
       />
 
       <span className="text-sm font-medium text-text-secondary">{label}</span>
