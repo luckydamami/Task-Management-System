@@ -1,7 +1,7 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 
-import connectDB from "../config/db.js";
+import connectDB, { DEV_DB } from "../config/db.js";
 import initModels from "../config/initModels.js";
 
 import User from "../models/User.js";
@@ -20,7 +20,7 @@ const seedAuthorization = async () => {
 
     await connectDB();
 
-    if (mongoose.connection.name !== "taskflow_DB") {
+    if (mongoose.connection.name !== DEV_DB) {
       throw new Error("Unexpected database name. Seeding cancelled");
     }
 
