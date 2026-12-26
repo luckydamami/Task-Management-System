@@ -1,6 +1,13 @@
 import { Link, generatePath } from "react-router-dom";
 
-import { FolderKanban, Pencil, Trash2, ArrowRight } from "lucide-react";
+import {
+  FolderKanban,
+  Pencil,
+  Trash2,
+  ArrowRight,
+  ShieldCheck,
+  ListTodo,
+} from "lucide-react";
 
 import Card from "../ui/Card.jsx";
 import Badge from "../ui/Badge.jsx";
@@ -12,28 +19,57 @@ import { PROJECT_STATUS_VARIANTS } from "../../constants/projectConstants.js";
 function ProjectCard({ project, onEdit, onDelete }) {
   const isOwner = project.role === "owner";
   const canEdit = isOwner || project.role === "manager";
-  const progress = project.totalTasks
-    ? Math.min(
-        100,
-        Math.round((project.completedTasks / project.totalTasks) * 100),
+
+  const totalTasks = project.totalTasks || 0;
+  const completedTasks = project.completedTasks || 0;
+
+  const progress = totalTasks
+    ? Math.max(
+        0,
+        Math.min(100, Math.round((completedTasks / totalTasks) * 100)),
       )
     : 0;
 
+  const isCompleted = progress === 100;
+
   return (
-    <Card className="flex h-full flex-col gap-4">
+    <Card
+      className="
+        group relative flex h-full min-w-0 flex-col gap-5
+        transition-all duration-300 ease-out
+        hover:border-primary/30 hover:shadow-lg
+        motion-safe:hover:-translate-y-1
+      "
+    >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
-        <div className="rounded-lg bg-indigo-50 p-3 text-primary">
-          <FolderKanban size={22} />
+        <div
+          className="
+            flex size-13 items-center justify-center
+            rounded-xl bg-primary/10 text-primary
+            transition-transform duration-300
+            motion-safe:group-hover:scale-110
+            motion-safe:group-hover:-rotate-6
+          "
+        >
+          <FolderKanban size={25} />
         </div>
 
+        {/* Role-Based Actions */}
         <div className="flex items-center gap-1">
           {canEdit && (
             <button
               type="button"
+              title="Edit project"
               aria-label={`Edit ${project.name}`}
               onClick={() => onEdit(project)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-primary"
+              className="
+                rounded-lg p-2.5 text-text-secondary
+                transition-colors duration-200
+                hover:bg-primary/10 hover:text-primary
+                focus-visible:outline-2
+                focus-visible:outline-primary
+              "
             >
               <Pencil size={17} />
             </button>
@@ -42,9 +78,16 @@ function ProjectCard({ project, onEdit, onDelete }) {
           {isOwner && (
             <button
               type="button"
+              title="Delete project"
               aria-label={`Delete ${project.name}`}
               onClick={() => onDelete(project)}
-              className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-danger"
+              className="
+                rounded-lg p-2.5 text-text-secondary
+                transition-colors duration-200
+                hover:bg-danger/10 hover:text-danger
+                focus-visible:outline-2
+                focus-visible:outline-danger
+              "
             >
               <Trash2 size={17} />
             </button>
@@ -53,27 +96,49 @@ function ProjectCard({ project, onEdit, onDelete }) {
       </div>
 
       {/* Project Information */}
-      <div className="flex-1">
-        <h2 className="break-words text-lg font-semibold">{project.name}</h2>
+      <div className="min-w-0 flex-1">
+        <h2 className="break-words text-lg font-bold tracking-tight text-text-primary">
+          {project.name}
+        </h2>
 
-        <p className="mt-2 line-clamp-2 text-sm text-slate-500">
+        <p className="mt-2 line-clamp-2 break-words text-sm leading-relaxed text-text-secondary">
           {project.description || "No description provided"}
         </p>
       </div>
 
-      <div>
-        <Badge variant={PROJECT_STATUS_VARIANTS[project.status]}>
+      {/* Status and Role */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge
+          variant={PROJECT_STATUS_VARIANTS[project.status] || "default"}
+          dot
+        >
           <span className="capitalize">
             {project.status.replaceAll("-", " ")}
           </span>
         </Badge>
+
+        {project.role && (
+          <Badge variant="primary">
+            <ShieldCheck size={13} />
+            <span className="capitalize">{project.role}</span>
+          </Badge>
+        )}
       </div>
 
-      {/* Progress */}
-      <div>
-        <div className="mb-2 flex justify-between text-xs text-slate-500">
-          <span>Progress</span>
-          <span>{progress}%</span>
+      {/* Project Progress */}
+      <div className="rounded-xl border border-border bg-background p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-text-secondary">
+            Project Progress
+          </span>
+
+          <span
+            className={`text-sm font-bold tabular-nums ${
+              isCompleted ? "text-success" : "text-primary"
+            }`}
+          >
+            {progress}%
+          </span>
         </div>
 
         <div
@@ -82,32 +147,49 @@ function ProjectCard({ project, onEdit, onDelete }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progress}
-          className="h-2 overflow-hidden rounded-full bg-slate-100"
+          className="h-2 overflow-hidden rounded-full bg-border"
         >
           <div
-            className={`h-full rounded-full ${
-              progress === 100 ? "bg-success" : "bg-primary"
+            className={`h-full rounded-full transition-all duration-500 motion-reduce:transition-none ${
+              isCompleted
+                ? "bg-success"
+                : "bg-linear-to-r from-primary to-secondary"
             }`}
             style={{ width: `${progress}%` }}
           />
         </div>
 
-        <p className="mt-2 text-xs text-slate-500">
-          {project.completedTasks || 0}/{project.totalTasks || 0} tasks
-          completed
-        </p>
+        <div className="mt-3 flex items-center gap-2 text-xs text-text-secondary">
+          <ListTodo size={15} className="shrink-0" />
+
+          <span>
+            {completedTasks} of {totalTasks} tasks completed
+          </span>
+        </div>
       </div>
 
       {/* Footer */}
-      <div className="flex justify-end border-t border-slate-100 pt-4">
+      <div className="border-t border-border pt-4">
         <Link
           to={generatePath(ROUTES.PROJECT_DETAILS, {
             projectId: project._id,
           })}
-          className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+          className="
+            group/link flex w-full items-center
+            justify-center gap-2 rounded-xl
+            bg-primary/10 px-4 py-3
+            text-sm font-semibold text-primary
+            transition-colors duration-200
+            hover:bg-primary hover:text-white
+            focus-visible:outline-2
+            focus-visible:outline-primary
+          "
         >
           View Project
-          <ArrowRight size={16} />
+          <ArrowRight
+            size={17}
+            className="transition-transform motion-safe:group-hover/link:translate-x-1"
+          />
         </Link>
       </div>
     </Card>

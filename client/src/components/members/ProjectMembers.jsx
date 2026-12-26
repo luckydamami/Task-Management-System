@@ -6,7 +6,10 @@ import { UserPlus, Users, Search, AlertTriangle } from "lucide-react";
 import Button from "../ui/Button.jsx";
 import Modal from "../ui/Modal.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
-import Spinner from "../ui/Spinner.jsx";
+import Card from "../ui/Card.jsx";
+import Input from "../ui/Input.jsx";
+import Badge from "../ui/Badge.jsx";
+import Skeleton from "../ui/Skeleton.jsx";
 
 import { addMemberApi } from "../../api/memberApi.js";
 import MemberForm from "./MemberForm.jsx";
@@ -131,7 +134,9 @@ function ProjectMembers({ projectId }) {
           await addMemberApi(projectId, data);
           setRefreshKey((previous) => previous + 1);
         } else {
-          await dispatch(addProjectMember({ projectId, memberData: data })).unwrap();
+          await dispatch(
+            addProjectMember({ projectId, memberData: data }),
+          ).unwrap();
         }
 
         setSearch("");
@@ -143,7 +148,9 @@ function ProjectMembers({ projectId }) {
     } catch (error) {
       return typeof error === "string"
         ? error
-        : error?.response?.data?.message || error?.message || "Unable to save member.";
+        : error?.response?.data?.message ||
+            error?.message ||
+            "Unable to save member.";
     }
   };
 
@@ -196,14 +203,41 @@ function ProjectMembers({ projectId }) {
   };
 
   // Loading state
+  // Loading state
   if (loading || activeProjectId !== projectId) {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Spinner size="lg" />
+      <div
+        role="status"
+        aria-label="Loading team members"
+        className="space-y-5"
+      >
+        <Card>
+          <Skeleton className="h-7 w-48" />
+          <Skeleton className="mt-3 h-4 w-64 max-w-full" />
+        </Card>
+
+        <Skeleton className="h-12 w-full" />
+
+        <Card>
+          {Array.from({ length: 4 }, (_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-4 border-b border-border py-4 last:border-0"
+            >
+              <Skeleton className="size-12 shrink-0 rounded-full" />
+
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-32 max-w-full" />
+                <Skeleton className="h-3 w-48 max-w-full" />
+              </div>
+
+              <Skeleton className="h-6 w-16" />
+            </div>
+          ))}
+        </Card>
       </div>
     );
   }
-
   // Error state
   if (error) {
     return (
@@ -223,52 +257,67 @@ function ProjectMembers({ projectId }) {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-semibold">
-            Team Members ({members.length})
-          </h2>
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <Users size={27} />
+            </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your project team and roles.
-          </p>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-bold text-text-primary">
+                  Team Members
+                </h2>
+
+                <Badge variant="primary">{members.length}</Badge>
+              </div>
+
+              <p className="mt-1 text-sm text-text-secondary">
+                Manage your project team and roles.
+              </p>
+            </div>
+          </div>
+
+          {canAdd && (
+            <Button size="lg" onClick={handleAdd} className="w-full sm:w-auto">
+              <UserPlus size={19} />
+              Add Team Member
+            </Button>
+          )}
         </div>
-
-        {canAdd && (
-          <Button onClick={handleAdd}>
-            <UserPlus size={18} />
-            Add Team Member
-          </Button>
-        )}
-      </div>
+      </Card>
 
       {/* Archived Project Warning */}
       {isArchived && (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-700">
-          This project is archived. Team management is read-only.
-        </p>
+        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-warning">
+          <AlertTriangle size={20} className="shrink-0" />
+
+          <p className="text-sm font-medium">
+            This project is archived. Team management is read-only.
+          </p>
+        </div>
       )}
 
       {/* Search */}
-      <div className="relative">
-        <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-        />
-
-        <input
+      <Card>
+        <Input
           type="search"
           aria-label="Search team members"
-          placeholder="Search members..."
+          placeholder="Search by name, email or role..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary"
+          startAdornment={<Search size={18} />}
         />
-      </div>
+
+        <p className="mt-3 text-xs text-text-secondary">
+          Showing {filteredMembers.length} of {members.length} members
+        </p>
+      </Card>
 
       {/* Members Listing */}
       {filteredMembers.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white">
+        <div className="rounded-2xl border border-border bg-surface">
           <EmptyState
             icon={Users}
             title="No members found"
@@ -298,6 +347,11 @@ function ProjectMembers({ projectId }) {
         isOpen={isFormOpen}
         onClose={closeForm}
         title={editingMember ? "Update Member Role" : "Add Team Member"}
+        description={
+          editingMember
+            ? "Manage this member's project permissions."
+            : "Add a team member to collaborate on this project."
+        }
       >
         {isFormOpen && (
           <MemberForm
@@ -309,6 +363,69 @@ function ProjectMembers({ projectId }) {
             onCancel={closeForm}
           />
         )}
+      </Modal>
+
+      {/* Remove Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(removingMember)}
+        onClose={closeRemove}
+        title="Remove Member"
+        size="sm"
+      >
+        <div className="space-y-5">
+          <div className="flex flex-col items-center text-center">
+            <div className="flex size-16 items-center justify-center rounded-full bg-danger/10 text-danger">
+              <AlertTriangle size={30} />
+            </div>
+
+            <h3 className="mt-4 text-lg font-bold text-text-primary">
+              Remove Team Member?
+            </h3>
+
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+              Are you sure you want to remove{" "}
+              <strong className="text-text-primary">
+                {removingMember?.name}
+              </strong>{" "}
+              from this project?
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-warning/20 bg-warning/10 p-3">
+            <p className="text-xs leading-relaxed text-warning">
+              Their assigned tasks in this project will become unassigned.
+            </p>
+          </div>
+
+          {removeError && (
+            <p
+              role="alert"
+              className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger"
+            >
+              {removeError}
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 gap-3 border-t border-border pt-4 sm:grid-cols-2">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={closeRemove}
+              disabled={isRemoving}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              variant="danger"
+              size="lg"
+              onClick={handleRemove}
+              loading={isRemoving}
+            >
+              {isRemoving ? "Removing..." : "Remove Member"}
+            </Button>
+          </div>
+        </div>
       </Modal>
 
       {/* Remove Confirmation Modal */}

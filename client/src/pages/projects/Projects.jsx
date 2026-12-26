@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Plus, FolderOpen, AlertCircle } from "lucide-react";
+import { Plus, FolderOpen, AlertCircle, FolderKanban } from "lucide-react";
 import toast from "react-hot-toast";
 
 import Button from "../../components/ui/Button.jsx";
 import Modal from "../../components/ui/Modal.jsx";
-import Spinner from "../../components/ui/Spinner.jsx";
+import Card from "../../components/ui/Card.jsx";
+import Skeleton from "../../components/ui/Skeleton.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Pagination from "../../components/ui/Pagination.jsx";
 
@@ -165,17 +166,30 @@ function Projects() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Page Header */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold md:text-3xl">Projects</h1>
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <FolderKanban size={28} />
+          </div>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Manage and organize your projects.
-          </p>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-text-primary md:text-3xl">
+              Projects
+            </h1>
+
+            <p className="mt-1 text-sm text-text-secondary">
+              Manage, organize and track your workspace projects.
+            </p>
+          </div>
         </div>
 
-        <Button onClick={handleCreate} disabled={mutationLoading}>
-          <Plus size={18} />
+        <Button
+          size="lg"
+          className="w-full sm:w-auto"
+          onClick={handleCreate}
+          disabled={mutationLoading}
+        >
+          <Plus size={20} />
           New Project
         </Button>
       </header>
@@ -193,8 +207,27 @@ function Projects() {
 
       {/* Loading State */}
       {loading ? (
-        <div className="flex min-h-64 items-center justify-center">
-          <Spinner size="lg" />
+        <div
+          role="status"
+          aria-label="Loading projects"
+          className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3"
+        >
+          {Array.from({ length: PROJECT_PAGE_SIZE }, (_, index) => (
+            <Card key={index}>
+              <div className="flex items-center justify-between">
+                <Skeleton className="size-12 rounded-xl" />
+                <Skeleton className="h-6 w-20" />
+              </div>
+
+              <Skeleton className="mt-5 h-6 w-3/4" />
+              <Skeleton className="mt-3 h-4 w-full" />
+              <Skeleton className="mt-2 h-4 w-2/3" />
+
+              <div className="mt-6 border-t border-border pt-4">
+                <Skeleton className="h-8 w-full" />
+              </div>
+            </Card>
+          ))}
         </div>
       ) : error ? (
         <EmptyState
@@ -212,6 +245,17 @@ function Projects() {
         />
       ) : (
         <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-text-primary">
+              {search.trim() || status !== "all"
+                ? "Filtered Projects"
+                : "All Projects"}
+            </h2>
+
+            <span className="text-xs font-medium text-text-secondary">
+              {totalItems} {totalItems === 1 ? "project" : "projects"} found
+            </span>
+          </div>
           {/* Project Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
             {projects.map((project) => (
