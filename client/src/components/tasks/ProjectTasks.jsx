@@ -1,11 +1,24 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Plus, ListTodo, AlertCircle } from "lucide-react";
+import {
+  AlertCircle,
+  Archive,
+  CircleCheck,
+  Clock,
+  ListTodo,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import toast from "react-hot-toast";
 
+import StatCard from "../dashboard/StatCard.jsx";
+import Badge from "../ui/Badge.jsx";
 import Button from "../ui/Button.jsx";
+import Card from "../ui/Card.jsx";
 import Modal from "../ui/Modal.jsx";
-import Spinner from "../ui/Spinner.jsx";
+import Skeleton from "../ui/Skeleton.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 import Pagination from "../ui/Pagination.jsx";
 
@@ -237,6 +250,14 @@ function ProjectTasks({ projectId }) {
     setRefreshKey((previous) => previous + 1);
   };
 
+  const resetFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatus("all");
+    setPriority("all");
+    setPage(1);
+  };
+
   const showError = (error) => {
     toast.error(typeof error === "string" ? error : "Task operation failed");
   };
@@ -311,11 +332,7 @@ function ProjectTasks({ projectId }) {
 
         toast.success("Task created successfully");
 
-        setPage(1);
-        setSearch("");
-        setDebouncedSearch("");
-        setStatus("all");
-        setPriority("all");
+        resetFilters();
       }
 
       setIsFormOpen(false);
@@ -419,109 +436,194 @@ function ProjectTasks({ projectId }) {
     pagination?.total ??
     projectTasks.length;
 
+  const totalTasks = statistics?.totalTasks ?? statistics?.total;
+  const hasFilters = Boolean(
+    search.trim() || debouncedSearch || status !== "all" || priority !== "all",
+  );
+  const searchPending = search.trim() !== debouncedSearch;
+
+  const stats = [
+    {
+      title: "Total Tasks",
+      value: totalTasks,
+      icon: ListTodo,
+      variant: "primary",
+    },
+    {
+      title: "In Progress",
+      value: statistics?.inProgress ?? statistics?.byStatus?.["in-progress"],
+      icon: Clock,
+      variant: "info",
+    },
+    {
+      title: "Completed",
+      value:
+        statistics?.completedTasks ??
+        statistics?.completed ??
+        statistics?.byStatus?.completed,
+      icon: CircleCheck,
+      variant: "success",
+    },
+    {
+      title: "Overdue",
+      value: statistics?.overdueTasks ?? statistics?.overdue,
+      icon: AlertCircle,
+      variant: "danger",
+    },
+  ];
+
   return (
-    <div className="min-w-0 space-y-5">
-      {/* Header */}
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">Project Tasks</h2>
+    <div className="min-w-0 space-y-6">
+      <Card>
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <ListTodo size={26} aria-hidden="true" />
+            </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            Manage your project tasks.
-          </p>
-        </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-xl font-extrabold tracking-tight text-text-primary md:text-2xl">
+                  Project Tasks
+                </h2>
+                {statsLoading ? (
+                  <Skeleton className="h-6 w-10" />
+                ) : (
+                  !statsError && totalTasks != null && (
+                    <Badge variant="primary">{totalTasks}</Badge>
+                  )
+                )}
+              </div>
+              <p className="mt-1 text-sm text-text-secondary">
+                Track assignments, deadlines and progress.
+              </p>
+            </div>
+          </div>
 
-        <Button
-          onClick={handleCreate}
-          disabled={!canManageTasks || mutationLoading}
-        >
-          <Plus size={18} />
-          New Task
-        </Button>
-      </header>
+          <Button
+            className="w-full shrink-0 sm:w-auto"
+            onClick={handleCreate}
+            disabled={!canManageTasks || mutationLoading}
+          >
+            <Plus size={18} aria-hidden="true" />
+            New Task
+          </Button>
+        </header>
+      </Card>
 
       {isArchived && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-700">
-          This project is archived. Tasks are read-only.
-        </p>
+        <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-amber-900">
+          <Archive size={20} className="shrink-0" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">This project is archived</p>
+            <p className="mt-1">
+              Tasks are read-only. You can still search and filter them.
+            </p>
+          </div>
+        </div>
       )}
 
-      {membersError && (
-        <div className="space-y-2 rounded-lg bg-red-50 p-3 text-sm text-danger">
-          <p>{membersError}</p>
-
-          <Button size="sm" onClick={refreshTasks}>
+      {(membersError || statsError) && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-danger"
+        >
+          <AlertCircle size={20} aria-hidden="true" />
+          <div className="min-w-0 flex-auto space-y-1 break-words">
+            {membersError && <p>Unable to load project members. {membersError}</p>}
+            {statsError && <p>Unable to load task statistics. {statsError}</p>}
+          </div>
+          <Button variant="outline" size="sm" onClick={refreshTasks}>
             Retry
           </Button>
         </div>
       )}
 
       {/* Statistics */}
-      {statsLoading ? (
-        <p className="text-sm text-slate-500">Loading task statistics...</p>
-      ) : statsError ? (
-        <p className="text-sm text-danger">{statsError}</p>
-      ) : (
-        statistics && (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[
-              {
-                label: "Total Tasks",
-                value: statistics.totalTasks ?? statistics.total,
-              },
-              {
-                label: "Completed",
-                value:
-                  statistics.completedTasks ??
-                  statistics.completed ??
-                  statistics.byStatus?.completed,
-              },
-              {
-                label: "In Progress",
-                value:
-                  statistics.inProgress ?? statistics.byStatus?.["in-progress"],
-              },
-              {
-                label: "Overdue",
-                value: statistics.overdueTasks ?? statistics.overdue,
-              },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-xl border border-slate-200 bg-white p-4"
-              >
-                <p className="text-xs text-slate-500">{item.label}</p>
-
-                <p className="mt-2 text-2xl font-bold">{item.value ?? "—"}</p>
-              </div>
-            ))}
-          </div>
-        )
+      {(statsLoading || (statistics && !statsError)) && (
+        <section
+          aria-label="Project task statistics"
+          aria-busy={statsLoading}
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          {stats.map((stat) =>
+            statsLoading ? (
+              <Card key={stat.title}>
+                <div className="flex items-center justify-between gap-3">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="size-12 rounded-xl" />
+                </div>
+                <Skeleton className="mt-3 h-9 w-16" />
+              </Card>
+            ) : (
+              <StatCard key={stat.title} {...stat} value={stat.value ?? "—"} />
+            ),
+          )}
+        </section>
       )}
 
       {/* Filters */}
-      <TaskFilters
-        search={search}
-        status={status}
-        priority={priority}
-        onSearchChange={setSearch}
-        onStatusChange={(value) => {
-          setStatus(value);
-          setPage(1);
-        }}
-        onPriorityChange={(value) => {
-          setPriority(value);
-          setPage(1);
-        }}
-      />
+      <Card>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="flex items-center gap-2 font-semibold text-text-primary">
+            <SlidersHorizontal size={19} className="text-primary" aria-hidden="true" />
+            Search & Filters
+          </h3>
+          {hasFilters && (
+            <Button variant="outline" size="sm" onClick={resetFilters}>
+              <X size={15} aria-hidden="true" />
+              Reset Filters
+            </Button>
+          )}
+        </div>
+
+        <TaskFilters
+          search={search}
+          status={status}
+          priority={priority}
+          onSearchChange={setSearch}
+          onStatusChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+          onPriorityChange={(value) => {
+            setPriority(value);
+            setPage(1);
+          }}
+        />
+
+        {hasFilters && !searchPending && !loading && !error && (
+          <p role="status" className="mt-4 text-xs text-text-secondary">
+            Matching tasks — {totalItems}
+            {totalTasks != null && !statsLoading && !statsError && ` of ${totalTasks}`}
+          </p>
+        )}
+      </Card>
 
       {/* Task Listing */}
       {loading ? (
-        <div className="flex min-h-48 items-center justify-center">
-          <Spinner size="lg" />
-        </div>
+        <Card>
+          <div
+            role="status"
+            aria-label="Loading project tasks"
+            className="divide-y divide-border"
+          >
+            {Array.from({ length: 5 }, (_, index) => (
+              <div key={index} className="flex items-center gap-4 py-4">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-4 w-48 max-w-full" />
+                  <Skeleton className="h-3 w-32 max-w-full" />
+                </div>
+                <Skeleton className="hidden h-8 w-28 sm:block" />
+                <Skeleton className="hidden h-6 w-20 lg:block" />
+                <Skeleton className="h-7 w-16" />
+              </div>
+            ))}
+          </div>
+        </Card>
       ) : error ? (
         <EmptyState
+          className="rounded-2xl border border-border bg-surface"
           icon={AlertCircle}
           title="Unable to load tasks"
           description={error}
@@ -529,9 +631,28 @@ function ProjectTasks({ projectId }) {
         />
       ) : projectTasks.length === 0 ? (
         <EmptyState
-          icon={ListTodo}
-          title="No tasks found"
-          description="Create a task or change your filters."
+          className="rounded-2xl border border-border bg-surface"
+          icon={hasFilters ? Search : ListTodo}
+          title={hasFilters ? "No matching tasks" : "No tasks yet"}
+          description={
+            hasFilters
+              ? "Try another search or reset your filters."
+              : canManageTasks
+                ? "Create the first task for this project."
+                : "This project has no tasks."
+          }
+          action={
+            hasFilters ? (
+              <Button variant="outline" onClick={resetFilters}>
+                Reset Filters
+              </Button>
+            ) : canManageTasks ? (
+              <Button onClick={handleCreate} disabled={mutationLoading}>
+                <Plus size={18} aria-hidden="true" />
+                New Task
+              </Button>
+            ) : null
+          }
         />
       ) : (
         <>

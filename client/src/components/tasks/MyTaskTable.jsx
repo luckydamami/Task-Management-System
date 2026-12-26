@@ -1,7 +1,8 @@
 import { Link, generatePath } from "react-router-dom";
-import { Eye, CalendarDays } from "lucide-react";
+import { Eye, CalendarDays, ListTodo, FolderKanban } from "lucide-react";
 
 import Badge from "../ui/Badge.jsx";
+import Select from "../ui/Select.jsx";
 
 import { ROUTES } from "../../constants/routes.js";
 
@@ -12,6 +13,106 @@ import {
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
 
+function TaskIdentity({ task }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <ListTodo size={20} />
+      </div>
+
+      <div className="min-w-0">
+        <p className="break-words font-semibold text-text-primary">
+          {task.title}
+        </p>
+
+        <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
+          {task.description || "No description"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function ProjectLink({ project }) {
+  if (!project) {
+    return (
+      <span className="text-xs text-text-secondary">Project unavailable</span>
+    );
+  }
+
+  return (
+    <Link
+      to={generatePath(ROUTES.PROJECT_DETAILS, {
+        projectId: project._id,
+      })}
+      className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+    >
+      <FolderKanban size={16} className="shrink-0" />
+      <span className="break-words">{project.name}</span>
+    </Link>
+  );
+}
+
+function TaskStatus({ task, canUpdateStatus, onStatusChange }) {
+  return (
+    <Select
+      aria-label={`Status of ${task.title}`}
+      value={task.status}
+      disabled={!canUpdateStatus(task)}
+      onChange={(event) => onStatusChange(task, event.target.value)}
+    >
+      {getTaskStatusOptions(task.status).map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </Select>
+  );
+}
+
+function TaskPriority({ task }) {
+  return (
+    <Badge variant={TASK_PRIORITY_VARIANTS[task.priority] || "default"} dot>
+      <span className="capitalize">{task.priority}</span>
+    </Badge>
+  );
+}
+
+function TaskDueDate({ task }) {
+  const overdue = isTaskOverdue(task);
+
+  return (
+    <div>
+      <div
+        className={`flex items-center gap-2 whitespace-nowrap text-xs ${
+          overdue ? "text-danger" : "text-text-secondary"
+        }`}
+      >
+        <CalendarDays size={15} />
+        {formatTaskDate(task.dueDate)}
+      </div>
+
+      {overdue && (
+        <p className="mt-1 text-xs font-semibold text-danger">Overdue</p>
+      )}
+    </div>
+  );
+}
+
+function ViewButton({ task, onView }) {
+  return (
+    <button
+      type="button"
+      title="View task details"
+      aria-label={`View ${task.title}`}
+      onClick={() => onView(task)}
+      className="rounded-lg p-2.5 text-text-secondary transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <Eye size={19} />
+    </button>
+  );
+}
+
 function MyTaskTable({
   tasks = [],
   projects = [],
@@ -19,123 +120,109 @@ function MyTaskTable({
   onStatusChange,
   canUpdateStatus,
 }) {
+  const statusProps = {
+    canUpdateStatus,
+    onStatusChange,
+  };
+
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="w-full min-w-[750px] text-left text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-          <tr>
-            {[
-              "Task",
-              "Project",
-              "Status",
-              "Priority",
-              "Due Date",
-              "Actions",
-            ].map((heading) => (
-              <th key={heading} scope="col" className="px-4 py-3 font-semibold">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
+    <>
+      {/* Desktop Table */}
+      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-surface md:block">
+        <table className="w-full min-w-[850px] text-left text-sm">
+          <thead className="border-b border-border bg-background text-xs uppercase tracking-wide text-text-secondary">
+            <tr>
+              {[
+                "Task",
+                "Project",
+                "Status",
+                "Priority",
+                "Due Date",
+                "Actions",
+              ].map((heading) => (
+                <th
+                  key={heading}
+                  scope="col"
+                  className="px-4 py-4 font-semibold"
+                >
+                  {heading}
+                </th>
+              ))}
+            </tr>
+          </thead>
 
-        <tbody className="divide-y divide-slate-100">
-          {tasks.map((task) => {
-            const project = projects.find(
-              (item) => item._id === task.projectId,
-            );
+          <tbody className="divide-y divide-border">
+            {tasks.map((task) => {
+              const project = projects.find(
+                (item) => item._id === task.projectId,
+              );
 
-            const overdue = isTaskOverdue(task);
+              return (
+                <tr
+                  key={task._id}
+                  className="transition-colors duration-200 hover:bg-primary/5"
+                >
+                  <td className="px-4 py-4">
+                    <TaskIdentity task={task} />
+                  </td>
 
-            return (
-              <tr key={task._id} className="hover:bg-slate-50">
-                {/* Task */}
-                <td className="px-4 py-4">
-                  <p className="font-medium text-slate-900">{task.title}</p>
+                  <td className="px-4 py-4">
+                    <ProjectLink project={project} />
+                  </td>
 
-                  <p className="mt-1 max-w-48 truncate text-xs text-slate-500">
-                    {task.description || "No description"}
-                  </p>
-                </td>
+                  <td className="min-w-40 px-4 py-4">
+                    <TaskStatus task={task} {...statusProps} />
+                  </td>
 
-                {/* Project */}
-                <td className="px-4 py-4">
-                  {project ? (
-                    <Link
-                      to={generatePath(ROUTES.PROJECT_DETAILS, {
-                        projectId: project._id,
-                      })}
-                      className="text-sm font-medium text-primary hover:underline"
-                    >
-                      {project.name}
-                    </Link>
-                  ) : (
-                    <span className="text-slate-400">Project unavailable</span>
-                  )}
-                </td>
+                  <td className="px-4 py-4">
+                    <TaskPriority task={task} />
+                  </td>
 
-                {/* Status */}
-                <td className="px-4 py-4">
-                  <select
-                    value={task.status}
-                    disabled={!canUpdateStatus(task)}
-                    aria-label={`Status of ${task.title}`}
-                    onChange={(event) =>
-                      onStatusChange(task, event.target.value)
-                    }
-                    className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-primary disabled:opacity-50"
-                  >
-                    {getTaskStatusOptions(task.status).map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </td>
+                  <td className="px-4 py-4">
+                    <TaskDueDate task={task} />
+                  </td>
 
-                {/* Priority */}
-                <td className="px-4 py-4">
-                  <Badge variant={TASK_PRIORITY_VARIANTS[task.priority]}>
-                    <span className="capitalize">{task.priority}</span>
-                  </Badge>
-                </td>
+                  <td className="px-4 py-4">
+                    <ViewButton task={task} onView={onView} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-                {/* Due Date */}
-                <td className="px-4 py-4">
-                  <div
-                    className={`flex items-center gap-2 whitespace-nowrap text-xs ${
-                      overdue ? "text-danger" : "text-slate-500"
-                    }`}
-                  >
-                    <CalendarDays size={15} />
+      {/* Mobile Task Cards */}
+      <div className="space-y-3 md:hidden">
+        {tasks.map((task) => {
+          const project = projects.find((item) => item._id === task.projectId);
 
-                    {formatTaskDate(task.dueDate)}
-                  </div>
+          return (
+            <article
+              key={task._id}
+              className="space-y-4 rounded-2xl border border-border bg-surface p-4"
+            >
+              <TaskIdentity task={task} />
 
-                  {overdue && (
-                    <p className="mt-1 text-xs font-medium text-danger">
-                      Overdue
-                    </p>
-                  )}
-                </td>
+              <ProjectLink project={project} />
 
-                {/* View Details */}
-                <td className="px-4 py-4">
-                  <button
-                    type="button"
-                    aria-label={`View ${task.title}`}
-                    onClick={() => onView(task)}
-                    className="rounded-lg p-2 text-slate-500 hover:bg-indigo-50 hover:text-primary"
-                  >
-                    <Eye size={18} />
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <TaskPriority task={task} />
+                <TaskDueDate task={task} />
+              </div>
+
+              <div className="flex items-center gap-3 border-t border-border pt-3">
+                <div className="min-w-0 flex-1">
+                  <TaskStatus task={task} {...statusProps} />
+                </div>
+
+                <ViewButton task={task} onView={onView} />
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </>
   );
 }
 
