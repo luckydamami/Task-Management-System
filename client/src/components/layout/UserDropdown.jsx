@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { ChevronDown, LogOut, LoaderCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
+import ThemeSwitcher from "../common/ThemeSwitcher.jsx";
 import { logoutUser } from "../../features/auth/authThunks.js";
 import { getInitials } from "../../utils/getInitials.js";
 import { ROUTES } from "../../constants/routes.js";
@@ -83,13 +84,13 @@ function UserDropdown() {
         onClick={() => setIsOpen((prev) => !prev)}
         className="
           flex items-center gap-3 rounded-xl p-1.5
-          transition-colors hover:bg-background
+          motion-safe:transition-colors hover:bg-background
           focus-visible:outline-2
           relative z-50
-          focus-visible:outline-primary
+          focus-visible:outline-focus-ring
         "
       >
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary-text">
           {initials}
         </div>
 
@@ -104,7 +105,7 @@ function UserDropdown() {
         <ChevronDown
           size={16}
           className={`
-            text-text-secondary transition-transform
+            text-text-secondary motion-safe:transition-transform
             ${isOpen ? "rotate-180" : ""}
           `}
         />
@@ -112,11 +113,18 @@ function UserDropdown() {
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+        <div
+          className="
+            absolute right-0 top-full z-50 mt-3
+            w-72 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-6rem)]
+            overflow-y-auto overscroll-contain
+            rounded-2xl border border-border bg-surface shadow-xl
+          "
+        >
           {/* User Information */}
           <div className="border-b border-border p-4">
             <div className="flex items-center gap-3">
-              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-text">
                 {initials}
               </div>
 
@@ -132,6 +140,10 @@ function UserDropdown() {
             </div>
           </div>
 
+          <div className="border-b border-border p-4">
+            <ThemeSwitcher />
+          </div>
+
           {/* Account Actions */}
           <div className="p-2">
             <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-text-secondary">
@@ -145,12 +157,12 @@ function UserDropdown() {
               className="
                 flex w-full items-center gap-3
                 rounded-xl px-3 py-3 text-left
-                text-sm font-semibold text-danger
-                transition-colors hover:bg-danger/10
+                text-sm font-semibold text-danger-text
+                motion-safe:transition-colors hover:bg-danger-bg
                 disabled:cursor-not-allowed
                 disabled:opacity-50
                 focus-visible:outline-2
-                focus-visible:outline-danger
+                focus-visible:outline-danger-text
               "
             >
               {loading ? (

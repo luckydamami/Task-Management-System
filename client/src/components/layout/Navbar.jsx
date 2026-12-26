@@ -28,10 +28,10 @@ function Navbar({ isSidebarOpen, onMenuClick }) {
             items-center justify-center
             rounded-xl border border-border
             text-text-secondary
-            transition-colors
-            hover:bg-background hover:text-primary
+            motion-safe:transition-colors
+            hover:bg-background hover:text-primary-text
             focus-visible:outline-2
-            focus-visible:outline-primary
+            focus-visible:outline-focus-ring
             lg:hidden
           "
         >

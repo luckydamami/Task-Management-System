@@ -42,7 +42,7 @@ function Sidebar({ isOpen, onClose }) {
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-modal-overlay backdrop-blur-sm lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -63,7 +63,11 @@ function Sidebar({ isOpen, onClose }) {
       >
         {/* Brand */}
         <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-5">
-          <Link to={ROUTES.DASHBOARD} onClick={onClose}>
+          <Link
+            to={ROUTES.DASHBOARD}
+            onClick={onClose}
+            className="rounded-lg focus-visible:outline-2 focus-visible:outline-focus-ring"
+          >
             <Brand showTagline />
           </Link>
 
@@ -72,7 +76,7 @@ function Sidebar({ isOpen, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-2 text-text-secondary hover:bg-background lg:hidden"
+            className="rounded-lg p-2 text-text-secondary hover:bg-background hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring lg:hidden"
           >
             <X size={20} />
           </button>
@@ -99,12 +103,12 @@ function Sidebar({ isOpen, onClose }) {
                     relative flex items-center gap-3
                     rounded-xl px-4 py-3
                     text-sm font-semibold
-                    transition-colors duration-200
+                    motion-safe:transition-colors motion-safe:duration-200
                     focus-visible:outline-2
-                    focus-visible:outline-primary
+                    focus-visible:outline-focus-ring
                     ${
                       isActive
-                        ? "bg-primary/10 text-primary"
+                        ? "bg-primary/10 text-primary-text"
                         : "text-text-secondary hover:bg-background hover:text-text-primary"
                     }
                   `
@@ -113,7 +117,7 @@ function Sidebar({ isOpen, onClose }) {
                 {({ isActive }) => (
                   <>
                     {isActive && (
-                      <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-primary" />
+                      <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-primary-text" />
                     )}
 
                     <Icon
@@ -133,7 +137,7 @@ function Sidebar({ isOpen, onClose }) {
         {/* Sidebar Footer */}
         <div className="shrink-0 border-t border-border p-4">
           <div className="flex items-center gap-3 rounded-xl bg-background p-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary-text">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
 

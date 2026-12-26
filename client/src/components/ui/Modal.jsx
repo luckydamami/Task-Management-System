@@ -48,7 +48,7 @@ function Modal({
         rounded-2xl border border-border
         bg-surface p-0 text-text-primary
         shadow-2xl
-        backdrop:bg-slate-950/50
+        backdrop:bg-modal-overlay
         backdrop:backdrop-blur-sm
       `}
     >
@@ -70,7 +70,7 @@ function Modal({
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="shrink-0 rounded-xl p-2 text-text-secondary transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-primary"
+          className="shrink-0 rounded-xl p-2 text-text-secondary motion-safe:transition-colors hover:bg-surface-hover hover:text-text-primary focus-visible:outline-2 focus-visible:outline-focus-ring"
         >
           <X size={20} />
         </button>

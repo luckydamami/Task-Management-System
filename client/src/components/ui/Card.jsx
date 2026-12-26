@@ -11,8 +11,8 @@ function Card({
       className={`
         rounded-2xl border border-border
         bg-surface p-5 shadow-sm
-        transition-all duration-200
-        ${hoverable ? "hover:shadow-md hover:border-primary/20" : ""}
+        motion-safe:transition-all motion-safe:duration-200
+        ${hoverable ? "hover:shadow-md hover:border-primary-text/35" : ""}
         ${className}
       `}
     >

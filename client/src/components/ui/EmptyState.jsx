@@ -16,7 +16,7 @@ function EmptyState({
       `}
     >
       <div className="mb-5 flex size-20 items-center justify-center rounded-2xl bg-primary/10">
-        <Icon size={34} aria-hidden="true" className="text-primary" />
+        <Icon size={34} aria-hidden="true" className="text-primary-text" />
       </div>
 
       <h3 className="text-lg font-bold text-text-primary">{title}</h3>

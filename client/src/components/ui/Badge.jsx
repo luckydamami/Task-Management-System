@@ -1,12 +1,12 @@
 const variants = {
-  default: "bg-slate-100 text-slate-700",
-  primary: "bg-indigo-50 text-indigo-700",
-  success: "bg-green-50 text-green-700",
-  warning: "bg-amber-50 text-amber-700",
-  danger: "bg-red-50 text-red-700",
-  info: "bg-blue-50 text-blue-700",
-  purple: "bg-purple-50 text-purple-700",
-  accent: "bg-teal-50 text-teal-700",
+  default: "bg-surface-hover text-neutral-text",
+  primary: "bg-primary/8 text-primary-text",
+  success: "bg-success-bg text-success-text",
+  warning: "bg-warning-bg text-warning-text",
+  danger: "bg-danger-bg text-danger-text",
+  info: "bg-info-bg text-info-text",
+  purple: "bg-purple-text/8 text-purple-text",
+  accent: "bg-secondary/8 text-secondary-text",
 };
 
 function Badge({ children, variant = "default", className = "", dot = false }) {
