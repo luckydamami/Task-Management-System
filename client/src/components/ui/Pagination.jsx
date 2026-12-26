@@ -11,7 +11,7 @@ function Pagination({ page, pageSize, totalItems, onPageChange }) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <p role="status" className="text-sm text-slate-500">
+      <p role="status" className="text-sm text-text-secondary">
         Showing {start}–{end} of {totalItems} results
       </p>
 
@@ -26,7 +26,7 @@ function Pagination({ page, pageSize, totalItems, onPageChange }) {
           Previous
         </Button>
 
-        <span className="px-2 text-sm font-medium">
+        <span className="px-2 text-sm font-medium text-text-primary">
           {page} / {totalPages}
         </span>
 

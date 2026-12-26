@@ -2,6 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Keep this pre-paint fallback aligned with themeUtils.js and index.css.
+      (() => {
+        const root = document.documentElement;
+        let theme;
+
+        try {
+          theme = window.localStorage.getItem("flowpilot-theme");
+        } catch {
+          // Blocked storage follows the system preference.
+        }
+
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia?.("(prefers-color-scheme: dark)")?.matches
+            ? "dark"
+            : "light";
+        }
+
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        root.style.backgroundColor = theme === "dark" ? "#0f172a" : "#f8fafc";
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/flowpilot_logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta

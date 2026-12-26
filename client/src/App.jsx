@@ -13,6 +13,23 @@ function App() {
         position="top-right"
         toastOptions={{
           duration: 2500,
+          style: {
+            background: "var(--color-surface)",
+            color: "var(--color-text-primary)",
+            border: "1px solid var(--color-border)",
+          },
+          success: {
+            iconTheme: {
+              primary: "var(--color-success-text)",
+              secondary: "var(--color-success-bg)",
+            },
+          },
+          error: {
+            iconTheme: {
+              primary: "var(--color-danger-text)",
+              secondary: "var(--color-danger-bg)",
+            },
+          },
         }}
       />
     </>

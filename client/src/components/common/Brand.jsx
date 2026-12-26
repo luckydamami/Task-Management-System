@@ -9,8 +9,8 @@ function Brand({ className = "", showTagline = false }) {
 
       <div>
         <div className="text-xl font-extrabold tracking-tight">
-          <span className="text-primary">Flow</span>
-          <span className="text-[#0F766E]">Pilot</span>
+          <span className="text-primary-text">Flow</span>
+          <span className="text-secondary-text">Pilot</span>
         </div>
 
         {showTagline && (

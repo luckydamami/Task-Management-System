@@ -1,7 +1,10 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "tailwindcss";
 
-@theme {
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Keep semantic variables available even before components use their utilities. */
+@theme static {
   --color-primary: #4f46e5;
   --color-primary-hover: #4338ca;
   --color-secondary: #14b8a6;
@@ -9,20 +12,81 @@
 
   --color-background: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-hover: #f1f5f9;
   --color-border: #e2e8f0;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #64748b;
+  --color-neutral-text: #334155;
+  --color-purple-text: #7e22ce;
+  --color-primary-text: #4338ca;
+  --color-secondary-text: #0f766e;
 
   --color-success: #16a34a;
   --color-warning: #d97706;
   --color-danger: #dc2626;
   --color-info: #2563eb;
 
+  --color-success-text: #166534;
+  --color-success-bg: #f0fdf4;
+  --color-warning-text: #92400e;
+  --color-warning-bg: #fffbeb;
+  --color-danger-text: #b91c1c;
+  --color-danger-bg: #fef2f2;
+  --color-info-text: #1d4ed8;
+  --color-info-bg: #eff6ff;
+
+  --color-modal-overlay: rgb(2 6 23 / 50%);
+  --color-input: #ffffff;
+  --color-placeholder: #64748b;
+  --color-focus-ring: #4f46e5;
+  --color-skeleton: #e2e8f0;
+  --color-selection-bg: #e0e7ff;
+  --color-selection-text: #4338ca;
+
   --font-sans: "Plus Jakarta Sans Variable", system-ui, sans-serif;
 }
 
 @layer base {
+  /* The @theme defaults above apply with or without an explicit light theme. */
+  :root,
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-background: #0f172a;
+    --color-surface: #1e293b;
+    --color-surface-hover: #334155;
+    --color-border: #475569;
+
+    --color-text-primary: #f1f5f9;
+    --color-text-secondary: #a8b6cc;
+    --color-neutral-text: #e2e8f0;
+    --color-purple-text: #d8b4fe;
+    --color-primary-text: #a5b4fc;
+    --color-secondary-text: #5eead4;
+
+    --color-success-text: #86efac;
+    --color-success-bg: #14532d;
+    --color-warning-text: #fcd34d;
+    --color-warning-bg: #451a03;
+    --color-danger-text: #fca5a5;
+    --color-danger-bg: #450a0a;
+    --color-info-text: #93c5fd;
+    --color-info-bg: #172554;
+
+    --color-modal-overlay: rgb(2 6 23 / 75%);
+    --color-input: #0f172a;
+    --color-placeholder: #a8b6cc;
+    --color-focus-ring: #a5b4fc;
+    --color-skeleton: #475569;
+    --color-selection-bg: #3730a3;
+    --color-selection-text: #eef2ff;
+  }
+
   body {
     margin: 0;
     min-width: 320px;
@@ -60,7 +124,7 @@
   }
 
   ::selection {
-    background-color: #e0e7ff;
-    color: #4338ca;
+    background-color: var(--color-selection-bg);
+    color: var(--color-selection-text);
   }
 }
