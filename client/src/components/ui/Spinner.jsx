@@ -1,11 +1,17 @@
 import { LoaderCircle } from "lucide-react";
 
-function Spinner({ size = 24, label = "Loading...", className = "" }) {
+function Spinner({
+  size = 24,
+  label = "Loading...",
+  className = "",
+  vertical = false,
+}) {
   return (
     <div
       role="status"
       className={`
-        inline-flex items-center justify-center gap-2
+        inline-flex items-center justify-center gap-3
+        ${vertical ? "flex-col" : "flex-row"}
         ${className}
       `}
     >
@@ -15,7 +21,7 @@ function Spinner({ size = 24, label = "Loading...", className = "" }) {
         className="shrink-0 text-primary motion-safe:animate-spin"
       />
 
-      <span className="text-sm text-slate-500">{label}</span>
+      <span className="text-sm font-medium text-text-secondary">{label}</span>
     </div>
   );
 }

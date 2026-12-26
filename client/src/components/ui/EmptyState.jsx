@@ -5,18 +5,27 @@ function EmptyState({
   title = "No data found",
   description = "There is nothing to display yet.",
   action,
+  className = "",
 }) {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="mb-4 rounded-full bg-indigo-50 p-4">
-        <Icon size={32} className="text-primary" />
+    <div
+      className={`
+        flex flex-col items-center justify-center
+        px-4 py-14 text-center
+        ${className}
+      `}
+    >
+      <div className="mb-5 flex size-20 items-center justify-center rounded-2xl bg-primary/10">
+        <Icon size={34} aria-hidden="true" className="text-primary" />
       </div>
 
-      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+      <h3 className="text-lg font-bold text-text-primary">{title}</h3>
 
-      <p className="mt-2 max-w-sm text-sm text-slate-500">{description}</p>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-text-secondary">
+        {description}
+      </p>
 
-      {action && <div className="mt-5">{action}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
