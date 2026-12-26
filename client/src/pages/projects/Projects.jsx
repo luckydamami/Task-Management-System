@@ -168,7 +168,7 @@ function Projects() {
       {/* Page Header */}
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text">
             <FolderKanban size={28} />
           </div>
 
@@ -307,7 +307,7 @@ function Projects() {
         size="sm"
       >
         <div className="space-y-5">
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-neutral-text">
             Are you sure you want to delete{" "}
             <strong>{deletingProject?.name}</strong>? This action cannot be
             undone.

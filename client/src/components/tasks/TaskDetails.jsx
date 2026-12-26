@@ -145,13 +145,13 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
   return (
     <div className="space-y-6">
       {/* Task Header */}
-      <div className="flex items-start gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-5">
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+      <div className="flex items-start gap-4 rounded-2xl border border-primary-text/15 bg-primary/5 p-5">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text">
           <ListTodo size={27} />
         </div>
 
         <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary-text">
             Task Overview
           </p>
 
@@ -166,9 +166,9 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
         {details.map((item) => (
           <div
             key={item.label}
-            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface p-4 transition-colors hover:border-primary/30 hover:bg-primary/5"
+            className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-surface p-4 motion-safe:transition-colors hover:border-primary-text/30 hover:bg-background"
           >
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
               <item.icon size={19} />
             </div>
 
@@ -186,7 +186,7 @@ function TaskDetails({ projectId, taskId, projectMembers = [] }) {
       {/* Description */}
       <Card>
         <div className="mb-3 flex items-center gap-2">
-          <FileText size={20} className="text-primary" />
+          <FileText size={20} className="text-primary-text" />
 
           <h3 className="font-semibold text-text-primary">Task Description</h3>
         </div>

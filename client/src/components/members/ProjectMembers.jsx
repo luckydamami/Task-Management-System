@@ -260,7 +260,7 @@ function ProjectMembers({ projectId }) {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text">
               <Users size={27} />
             </div>
 
@@ -290,7 +290,7 @@ function ProjectMembers({ projectId }) {
 
       {/* Archived Project Warning */}
       {isArchived && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-warning">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-text/20 bg-warning-bg p-4 text-warning-text">
           <AlertTriangle size={20} className="shrink-0" />
 
           <p className="text-sm font-medium">
@@ -374,7 +374,7 @@ function ProjectMembers({ projectId }) {
       >
         <div className="space-y-5">
           <div className="flex flex-col items-center text-center">
-            <div className="flex size-16 items-center justify-center rounded-full bg-danger/10 text-danger">
+            <div className="flex size-16 items-center justify-center rounded-full bg-danger-bg text-danger-text">
               <AlertTriangle size={30} />
             </div>
 
@@ -391,8 +391,8 @@ function ProjectMembers({ projectId }) {
             </p>
           </div>
 
-          <div className="rounded-xl border border-warning/20 bg-warning/10 p-3">
-            <p className="text-xs leading-relaxed text-warning">
+          <div className="rounded-xl border border-warning-text/20 bg-warning-bg p-3">
+            <p className="text-xs leading-relaxed text-warning-text">
               Their assigned tasks in this project will become unassigned.
             </p>
           </div>
@@ -400,7 +400,7 @@ function ProjectMembers({ projectId }) {
           {removeError && (
             <p
               role="alert"
-              className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-sm text-danger"
+              className="rounded-xl border border-danger-text/20 bg-danger-bg p-3 text-sm text-danger-text"
             >
               {removeError}
             </p>
@@ -436,21 +436,21 @@ function ProjectMembers({ projectId }) {
         size="sm"
       >
         <div className="space-y-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-danger">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger-text">
             <AlertTriangle size={24} />
           </div>
 
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-neutral-text">
             Are you sure you want to remove{" "}
             <strong>{removingMember?.name}</strong> from this project?
           </p>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-text-secondary">
             Their assigned tasks in this project will become unassigned.
           </p>
 
           {removeError && (
-            <p role="alert" className="text-sm text-danger">
+            <p role="alert" className="text-sm text-danger-text">
               {removeError}
             </p>
           )}

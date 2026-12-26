@@ -40,8 +40,8 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       {/* Form Introduction */}
-      <div className="flex items-start gap-4 rounded-2xl border border-primary/15 bg-primary/5 p-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="flex items-start gap-4 rounded-2xl border border-primary-text/15 bg-primary/5 p-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
           {isEditing ? <Pencil size={22} /> : <ListTodo size={24} />}
         </div>
 
@@ -50,7 +50,7 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
             {isEditing ? "Update Task Information" : "Create a New Task"}
           </h3>
 
-          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+          <p className="mt-1 text-xs leading-relaxed text-neutral-text">
             {isEditing
               ? "Update task details, priority, status and assignment."
               : "Define your task, set its priority and assign it to a team member."}
@@ -137,7 +137,7 @@ function TaskForm({ task, members = [], onSubmit, onCancel }) {
 
       {/* Information */}
       <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
-        <Info size={18} className="shrink-0 text-primary" />
+        <Info size={18} className="shrink-0 text-primary-text" />
 
         <p className="text-xs leading-relaxed text-text-secondary">
           Task assignment and due date are optional. You can update them later

@@ -79,8 +79,8 @@ function ProjectForm({ project, onSubmit, onCancel }) {
       noValidate
     >
       {/* Form Introduction */}
-      <div className="flex items-center gap-4 rounded-xl border border-primary/10 bg-primary/5 p-4">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="flex items-center gap-4 rounded-xl border border-primary-text/10 bg-primary/5 p-4">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
           {isEditing ? <Pencil size={23} /> : <FolderPlus size={25} />}
         </div>
 
@@ -89,7 +89,7 @@ function ProjectForm({ project, onSubmit, onCancel }) {
             {isEditing ? "Update Project Details" : "Start a New Project"}
           </h3>
 
-          <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+          <p className="mt-1 text-xs leading-relaxed text-neutral-text">
             {isEditing
               ? "Modify your existing project information."
               : "Organize your work and collaborate with your team."}
@@ -147,7 +147,7 @@ function ProjectForm({ project, onSubmit, onCancel }) {
 
       {/* Information */}
       <div className="flex items-start gap-3 rounded-xl border border-border bg-background p-3">
-        <Info size={17} className="mt-0.5 shrink-0 text-primary" />
+        <Info size={17} className="mt-0.5 shrink-0 text-primary-text" />
 
         <p className="text-xs leading-relaxed text-text-secondary">
           {isEditing

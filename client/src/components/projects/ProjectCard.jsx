@@ -36,8 +36,8 @@ function ProjectCard({ project, onEdit, onDelete }) {
     <Card
       className="
         group relative flex h-full min-w-0 flex-col gap-5
-        transition-all duration-300 ease-out
-        hover:border-primary/30 hover:shadow-lg
+        motion-safe:transition-all motion-safe:duration-300 ease-out
+        hover:border-primary-text/30 hover:shadow-md
         motion-safe:hover:-translate-y-1
       "
     >
@@ -46,8 +46,8 @@ function ProjectCard({ project, onEdit, onDelete }) {
         <div
           className="
             flex size-13 items-center justify-center
-            rounded-xl bg-primary/10 text-primary
-            transition-transform duration-300
+            rounded-xl bg-primary/10 text-primary-text
+            motion-safe:transition-transform motion-safe:duration-300
             motion-safe:group-hover:scale-110
             motion-safe:group-hover:-rotate-6
           "
@@ -65,10 +65,10 @@ function ProjectCard({ project, onEdit, onDelete }) {
               onClick={() => onEdit(project)}
               className="
                 rounded-lg p-2.5 text-text-secondary
-                transition-colors duration-200
-                hover:bg-primary/10 hover:text-primary
+                motion-safe:transition-colors motion-safe:duration-200
+                hover:bg-primary/10 hover:text-primary-text
                 focus-visible:outline-2
-                focus-visible:outline-primary
+                focus-visible:outline-focus-ring
               "
             >
               <Pencil size={17} />
@@ -83,10 +83,10 @@ function ProjectCard({ project, onEdit, onDelete }) {
               onClick={() => onDelete(project)}
               className="
                 rounded-lg p-2.5 text-text-secondary
-                transition-colors duration-200
-                hover:bg-danger/10 hover:text-danger
+                motion-safe:transition-colors motion-safe:duration-200
+                hover:bg-danger-bg hover:text-danger-text
                 focus-visible:outline-2
-                focus-visible:outline-danger
+                focus-visible:outline-danger-text
               "
             >
               <Trash2 size={17} />
@@ -134,7 +134,7 @@ function ProjectCard({ project, onEdit, onDelete }) {
 
           <span
             className={`text-sm font-bold tabular-nums ${
-              isCompleted ? "text-success" : "text-primary"
+              isCompleted ? "text-success-text" : "text-primary-text"
             }`}
           >
             {progress}%
@@ -150,10 +150,10 @@ function ProjectCard({ project, onEdit, onDelete }) {
           className="h-2 overflow-hidden rounded-full bg-border"
         >
           <div
-            className={`h-full rounded-full transition-all duration-500 motion-reduce:transition-none ${
+            className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
               isCompleted
-                ? "bg-success"
-                : "bg-linear-to-r from-primary to-secondary"
+                ? "bg-success-text"
+                : "bg-linear-to-r from-primary-text to-secondary-text"
             }`}
             style={{ width: `${progress}%` }}
           />
@@ -178,17 +178,17 @@ function ProjectCard({ project, onEdit, onDelete }) {
             group/link flex w-full items-center
             justify-center gap-2 rounded-xl
             bg-primary/10 px-4 py-3
-            text-sm font-semibold text-primary
-            transition-colors duration-200
+            text-sm font-semibold text-primary-text
+            motion-safe:transition-colors motion-safe:duration-200
             hover:bg-primary hover:text-white
             focus-visible:outline-2
-            focus-visible:outline-primary
+            focus-visible:outline-focus-ring
           "
         >
           View Project
           <ArrowRight
             size={17}
-            className="transition-transform motion-safe:group-hover/link:translate-x-1"
+            className="motion-safe:transition-transform motion-safe:group-hover/link:translate-x-1"
           />
         </Link>
       </div>

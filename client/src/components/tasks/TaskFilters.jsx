@@ -36,7 +36,7 @@ function TaskFilters({
     <Card>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <SlidersHorizontal size={19} className="text-primary" />
+          <SlidersHorizontal size={19} className="text-primary-text" />
 
           <h3 className="font-semibold text-text-primary">Search & Filters</h3>
         </div>

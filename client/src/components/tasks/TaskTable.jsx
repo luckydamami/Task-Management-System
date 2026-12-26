@@ -22,16 +22,16 @@ import {
 function TaskIdentity({ task }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
         <ListTodo size={21} />
       </div>
 
       <div className="min-w-0">
-        <p className="break-words font-semibold text-text-primary">
+        <p className="wrap-anywhere font-semibold text-text-primary">
           {task.title}
         </p>
 
-        <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
+        <p className="mt-1 line-clamp-2 wrap-anywhere text-xs text-text-secondary">
           {task.description || "No description"}
         </p>
       </div>
@@ -81,11 +81,11 @@ function TaskAssignee({ assignee }) {
 
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary-text">
         {getInitials(assignee.name)}
       </div>
 
-      <span className="break-words text-sm font-medium text-text-primary">
+      <span className="wrap-anywhere text-sm font-medium text-text-primary">
         {assignee.name}
       </span>
     </div>
@@ -100,7 +100,7 @@ function TaskDueDate({ task }) {
     <div>
       <div
         className={`flex items-center gap-2 whitespace-nowrap text-xs ${
-          isOverdue ? "font-semibold text-danger" : "text-text-secondary"
+          isOverdue ? "font-semibold text-danger-text" : "text-text-secondary"
         }`}
       >
         <CalendarDays size={15} />
@@ -108,7 +108,7 @@ function TaskDueDate({ task }) {
       </div>
 
       {isOverdue && (
-        <p className="mt-1 text-xs font-medium text-danger">Overdue</p>
+        <p className="mt-1 text-xs font-medium text-danger-text">Overdue</p>
       )}
     </div>
   );
@@ -127,10 +127,10 @@ function TaskActions({
   const disabled = readOnly || !canManageTasks;
 
   const actionClass =
-    "rounded-lg p-2.5 text-text-secondary transition-all duration-200 hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-secondary";
+    "rounded-lg p-2.5 text-text-secondary motion-safe:transition-all motion-safe:duration-200 enabled:hover:bg-primary/10 enabled:hover:text-primary-text focus-visible:outline-2 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:bg-surface-hover";
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="flex flex-wrap items-center gap-1 md:w-max md:flex-nowrap">
       <button
         type="button"
         title="View Task"
@@ -171,7 +171,7 @@ function TaskActions({
         aria-label={`Delete ${task.title}`}
         disabled={disabled}
         onClick={() => onDelete(task)}
-        className="rounded-lg p-2.5 text-text-secondary transition-colors duration-200 hover:bg-danger/10 hover:text-danger focus-visible:outline-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-secondary"
+        className="rounded-lg p-2.5 text-text-secondary motion-safe:transition-colors motion-safe:duration-200 enabled:hover:bg-danger-bg enabled:hover:text-danger-text focus-visible:outline-2 focus-visible:outline-danger-text disabled:cursor-not-allowed disabled:bg-surface-hover"
       >
         <Trash2 size={17} />
       </button>
@@ -241,7 +241,7 @@ function TaskTable({
               return (
                 <tr
                   key={task._id}
-                  className="transition-colors duration-200 hover:bg-primary/5"
+                  className="motion-safe:transition-colors motion-safe:duration-200 hover:bg-background"
                 >
                   <td className="px-4 py-4">
                     <TaskIdentity task={task} />
@@ -263,7 +263,7 @@ function TaskTable({
                     <TaskDueDate task={task} />
                   </td>
 
-                  <td className="px-4 py-4">
+                  <td className="w-px px-3 py-4">
                     <TaskActions task={task} {...actionProps} />
                   </td>
                 </tr>
@@ -283,7 +283,7 @@ function TaskTable({
           return (
             <article
               key={task._id}
-              className="space-y-4 rounded-2xl border border-border bg-surface p-4 transition-colors hover:border-primary/30"
+              className="space-y-4 rounded-2xl border border-border bg-surface p-4 motion-safe:transition-colors hover:border-primary-text/30"
             >
               <TaskIdentity task={task} />
 

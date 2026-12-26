@@ -18,7 +18,7 @@ function ProjectFilters({ search, status, onSearchChange, onStatusChange }) {
   return (
     <Card>
       <div className="mb-4 flex items-center gap-2">
-        <SlidersHorizontal size={18} className="text-primary" />
+        <SlidersHorizontal size={18} className="text-primary-text" />
 
         <h2 className="text-sm font-semibold text-text-primary">
           Search & Filters

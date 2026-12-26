@@ -16,16 +16,16 @@ import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
 function TaskIdentity({ task }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
         <ListTodo size={20} />
       </div>
 
       <div className="min-w-0">
-        <p className="break-words font-semibold text-text-primary">
+        <p className="wrap-anywhere font-semibold text-text-primary">
           {task.title}
         </p>
 
-        <p className="mt-1 line-clamp-2 text-xs text-text-secondary">
+        <p className="mt-1 line-clamp-2 wrap-anywhere text-xs text-text-secondary">
           {task.description || "No description"}
         </p>
       </div>
@@ -45,10 +45,10 @@ function ProjectLink({ project }) {
       to={generatePath(ROUTES.PROJECT_DETAILS, {
         projectId: project._id,
       })}
-      className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+      className="flex items-center gap-2 text-sm font-medium text-primary-text hover:underline focus-visible:outline-2 focus-visible:outline-focus-ring"
     >
       <FolderKanban size={16} className="shrink-0" />
-      <span className="break-words">{project.name}</span>
+      <span className="wrap-anywhere">{project.name}</span>
     </Link>
   );
 }
@@ -85,7 +85,7 @@ function TaskDueDate({ task }) {
     <div>
       <div
         className={`flex items-center gap-2 whitespace-nowrap text-xs ${
-          overdue ? "text-danger" : "text-text-secondary"
+          overdue ? "text-danger-text" : "text-text-secondary"
         }`}
       >
         <CalendarDays size={15} />
@@ -93,7 +93,7 @@ function TaskDueDate({ task }) {
       </div>
 
       {overdue && (
-        <p className="mt-1 text-xs font-semibold text-danger">Overdue</p>
+        <p className="mt-1 text-xs font-semibold text-danger-text">Overdue</p>
       )}
     </div>
   );
@@ -106,7 +106,7 @@ function ViewButton({ task, onView }) {
       title="View task details"
       aria-label={`View ${task.title}`}
       onClick={() => onView(task)}
-      className="rounded-lg p-2.5 text-text-secondary transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+      className="rounded-lg p-2.5 text-text-secondary motion-safe:transition-colors hover:bg-primary/10 hover:text-primary-text focus-visible:outline-2 focus-visible:outline-focus-ring"
     >
       <Eye size={19} />
     </button>
@@ -160,7 +160,7 @@ function MyTaskTable({
               return (
                 <tr
                   key={task._id}
-                  className="transition-colors duration-200 hover:bg-primary/5"
+                  className="motion-safe:transition-colors motion-safe:duration-200 hover:bg-background"
                 >
                   <td className="px-4 py-4">
                     <TaskIdentity task={task} />

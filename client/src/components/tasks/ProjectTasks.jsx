@@ -482,7 +482,7 @@ function ProjectTasks({ projectId }) {
       <Card>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary-text">
               <ListTodo size={26} aria-hidden="true" />
             </div>
 
@@ -518,7 +518,7 @@ function ProjectTasks({ projectId }) {
       </Card>
 
       {isArchived && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-amber-900">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-text/20 bg-warning-bg p-4 text-sm text-warning-text">
           <Archive size={20} className="shrink-0" aria-hidden="true" />
           <div>
             <p className="font-semibold">This project is archived</p>
@@ -532,7 +532,7 @@ function ProjectTasks({ projectId }) {
       {(membersError || statsError) && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4 text-sm text-danger"
+          className="flex flex-wrap items-center gap-3 rounded-xl border border-danger-text/20 bg-danger-bg p-4 text-sm text-danger-text"
         >
           <AlertCircle size={20} aria-hidden="true" />
           <div className="min-w-0 flex-auto space-y-1 break-words">
@@ -576,7 +576,7 @@ function ProjectTasks({ projectId }) {
           <h3 className="flex items-center gap-2 font-semibold text-text-primary">
             <SlidersHorizontal
               size={19}
-              className="text-primary"
+              className="text-primary-text"
               aria-hidden="true"
             />
             Search & Filters
@@ -728,13 +728,13 @@ function ProjectTasks({ projectId }) {
         size="sm"
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-primary/15 bg-primary/5 p-4">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <div className="flex items-start gap-3 rounded-xl border border-primary-text/15 bg-primary/5 p-4">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
               <UserPlus size={21} />
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs text-text-secondary">Selected Task</p>
+              <p className="text-xs text-neutral-text">Selected Task</p>
 
               <p className="mt-1 break-words font-semibold text-text-primary">
                 {assigningTask?.title}
@@ -802,13 +802,13 @@ function ProjectTasks({ projectId }) {
         size="sm"
       >
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger/10 text-danger">
+          <div className="flex items-start gap-3 rounded-xl border border-danger-text/20 bg-danger-bg p-4">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger-text">
               <Trash2 size={22} />
             </div>
 
             <div className="min-w-0">
-              <p className="font-semibold text-danger">
+              <p className="font-semibold text-danger-text">
                 Permanently Delete Task
               </p>
 
@@ -816,7 +816,7 @@ function ProjectTasks({ projectId }) {
                 {deletingTask?.title}
               </p>
 
-              <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+              <p className="mt-2 text-xs leading-relaxed text-neutral-text">
                 Are you sure you want to delete this task? This action is
                 permanent.
               </p>
