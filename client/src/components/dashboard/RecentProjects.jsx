@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FolderKanban } from "lucide-react";
 
 import Card from "../ui/Card.jsx";
 import Badge from "../ui/Badge.jsx";
@@ -17,29 +17,40 @@ const statusVariants = {
 
 function RecentProjects({ projects = [] }) {
   return (
-    <Card>
+    <Card className="h-full min-w-0">
+      {/* Section Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Recent Projects</h2>
+          <h2 className="text-lg font-bold text-text-primary">
+            Recent Projects
+          </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-text-secondary">
             Track your project progress
           </p>
         </div>
 
         <Link
           to={ROUTES.PROJECTS}
-          className="flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+          className="group flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
         >
           View all
-          <ArrowRight size={16} />
+          <ArrowRight
+            size={16}
+            className="transition-transform motion-safe:group-hover:translate-x-1"
+          />
         </Link>
       </div>
 
+      {/* Projects List */}
       {projects.length === 0 ? (
-        <EmptyState title="No projects found" />
+        <EmptyState
+          icon={FolderKanban}
+          title="No projects found"
+          description="Your recent projects will appear here."
+        />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {projects.map((project) => {
             const progress = project.totalTasks
               ? Math.min(
@@ -51,38 +62,66 @@ function RecentProjects({ projects = [] }) {
               : 0;
 
             return (
-              <div key={project._id}>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold">{project.name}</h3>
+              <div
+                key={project._id}
+                className="group rounded-xl border border-border p-4 transition-all duration-300 hover:border-primary/30 hover:bg-primary/5 hover:shadow-sm"
+              >
+                {/* Project Information */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 motion-safe:group-hover:scale-110">
+                    <FolderKanban size={21} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className="break-words text-sm font-bold text-text-primary">
+                      {project.name}
+                    </h3>
+
+                    <p className="mt-1 text-xs text-text-secondary">
+                      {project.completedTasks}/{project.totalTasks} tasks
+                      completed
+                    </p>
+                  </div>
 
                   <Badge variant={statusVariants[project.status]}>
-                    {project.status.replaceAll("-", " ")}
+                    <span className="capitalize">
+                      {project.status.replaceAll("-", " ")}
+                    </span>
                   </Badge>
                 </div>
 
+                {/* Progress Information */}
+                <div className="mt-5 flex items-center justify-between">
+                  <span className="text-xs font-medium text-text-secondary">
+                    Project Progress
+                  </span>
+
+                  <span
+                    className={`text-sm font-bold ${
+                      progress === 100 ? "text-success" : "text-primary"
+                    }`}
+                  >
+                    {progress}%
+                  </span>
+                </div>
+
+                {/* Progress Bar */}
                 <div
                   role="progressbar"
                   aria-label={`${project.name} progress`}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={progress}
-                  className="h-2 overflow-hidden rounded-full bg-slate-100"
+                  className="mt-2 h-2 overflow-hidden rounded-full bg-border"
                 >
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      progress === 100 ? "bg-success" : "bg-primary"
+                      progress === 100
+                        ? "bg-success"
+                        : "bg-linear-to-r from-primary to-secondary"
                     }`}
                     style={{ width: `${progress}%` }}
                   />
-                </div>
-
-                <div className="mt-2 flex justify-between text-xs text-slate-500">
-                  <span>
-                    {project.completedTasks}/{project.totalTasks} tasks
-                    completed
-                  </span>
-
-                  <span className="font-medium">{progress}%</span>
                 </div>
               </div>
             );

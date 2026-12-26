@@ -1,3 +1,4 @@
+import DashboardHeader from "../../components/dashboard/DashboardHeader.jsx";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 
@@ -14,7 +15,7 @@ import TaskStatusChart from "../../components/dashboard/TaskStatusChart.jsx";
 import RecentProjects from "../../components/dashboard/RecentProjects.jsx";
 import UpcomingTasks from "../../components/dashboard/UpcomingTasks.jsx";
 
-import Spinner from "../../components/ui/Spinner.jsx";
+import DashboardSkeleton from "../../components/dashboard/DashboardSkeleton.jsx";
 import EmptyState from "../../components/ui/EmptyState.jsx";
 import Button from "../../components/ui/Button.jsx";
 
@@ -62,11 +63,7 @@ function Dashboard() {
 
   // Loading
   if (loading) {
-    return (
-      <div className="flex min-h-80 items-center justify-center">
-        <Spinner size={40} label="Loading" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   // Error
@@ -128,25 +125,8 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Welcome Section */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 md:text-3xl">
-            Welcome back, {user?.name?.split(" ")[0] || "User"}!
-          </h1>
-
-          <p className="mt-2 text-sm text-slate-500">
-            Here is what is happening with your workspace today.
-          </p>
-        </div>
-
-        <span className="text-sm font-medium text-slate-500">
-          {new Date().toLocaleDateString("en-IN", {
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </span>
-      </header>
+      {/* Welcome Section */}
+      <DashboardHeader user={user} />
 
       {/* Statistics Cards */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

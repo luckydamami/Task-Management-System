@@ -3,14 +3,42 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import Card from "../ui/Card.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 
+// Custom Chart Tooltip
+function ChartTooltip({ active, payload, totalTasks }) {
+  if (!active || !payload?.length) return null;
+
+  const item = payload[0].payload;
+
+  const percentage = totalTasks
+    ? Math.round((item.value / totalTasks) * 100)
+    : 0;
+
+  return (
+    <div className="rounded-xl border border-border bg-surface p-3 shadow-lg">
+      <div className="flex items-center gap-2">
+        <span
+          className="size-2.5 rounded-full"
+          style={{ backgroundColor: item.color }}
+        />
+
+        <p className="text-sm font-semibold text-text-primary">{item.name}</p>
+      </div>
+
+      <p className="mt-2 text-xs text-text-secondary">
+        {item.value} Tasks ({percentage}%)
+      </p>
+    </div>
+  );
+}
+
 function TaskStatusChart({ data = [] }) {
   const totalTasks = data.reduce((total, item) => total + item.value, 0);
 
   return (
     <Card
       title="Task Status"
-      description="Overview of task distribution"
-      className="min-w-0"
+      description="Overview of your workspace tasks"
+      className="h-full min-w-0"
     >
       {totalTasks === 0 ? (
         <EmptyState
@@ -19,6 +47,7 @@ function TaskStatusChart({ data = [] }) {
         />
       ) : (
         <>
+          {/* Donut Chart */}
           <div className="relative h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -28,42 +57,67 @@ function TaskStatusChart({ data = [] }) {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius="58%"
-                  outerRadius="85%"
+                  innerRadius="65%"
+                  outerRadius="90%"
                   paddingAngle={3}
+                  cornerRadius={5}
                   stroke="none"
+                  animationDuration={800}
                 >
                   {data.map((item) => (
-                    <Cell key={item.name} fill={item.color} />
+                    <Cell
+                      key={item.name}
+                      fill={item.color}
+                      className="transition-opacity duration-200 hover:opacity-80"
+                    />
                   ))}
                 </Pie>
 
-                <Tooltip />
+                <Tooltip content={<ChartTooltip totalTasks={totalTasks} />} />
               </PieChart>
             </ResponsiveContainer>
 
-            {/* Chart Center Text */}
+            {/* Center Statistics */}
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-bold">{totalTasks}</span>
+              <span className="text-4xl font-extrabold tracking-tight text-text-primary">
+                {totalTasks}
+              </span>
 
-              <span className="text-xs text-slate-500">Total Tasks</span>
+              <span className="mt-1 text-xs font-medium text-text-secondary">
+                Total Tasks
+              </span>
             </div>
           </div>
 
-          {/* Chart Legend */}
-          <div className="grid grid-cols-2 gap-3">
-            {data.map((item) => (
-              <div key={item.name} className="flex items-center gap-2 text-sm">
-                <span
-                  className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.color }}
-                />
+          {/* Status Legend */}
+          <div className="space-y-2 border-t border-border pt-4">
+            {data.map((item) => {
+              const percentage = Math.round((item.value / totalTasks) * 100);
 
-                <span className="text-slate-600">{item.name}</span>
+              return (
+                <div
+                  key={item.name}
+                  className="flex items-center gap-3 rounded-xl p-3 transition-colors duration-200 hover:bg-background"
+                >
+                  <span
+                    className="size-3 shrink-0 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
 
-                <span className="ml-auto font-semibold">{item.value}</span>
-              </div>
-            ))}
+                  <span className="text-sm font-medium text-text-secondary">
+                    {item.name}
+                  </span>
+
+                  <span className="ml-auto text-sm font-bold text-text-primary">
+                    {item.value}
+                  </span>
+
+                  <span className="min-w-12 rounded-md bg-background px-2 py-1 text-center text-xs font-semibold text-text-secondary">
+                    {percentage}%
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </>
       )}
