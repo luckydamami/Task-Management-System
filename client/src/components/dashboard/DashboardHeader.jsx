@@ -27,12 +27,12 @@ function DashboardHeader({ user }) {
         <div className="flex items-center gap-2">
           <Sparkles size={16} className="text-teal-300" />
 
-          <span className="text-xs font-semibold uppercase tracking-widest text-indigo-100">
+          <span className="text-xs font-semibold uppercase tracking-widest text-white">
             Your Workspace
           </span>
         </div>
 
-        <div className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-xs font-medium sm:text-sm">
+        <div className="flex items-center gap-2 rounded-lg bg-indigo-950/20 px-3 py-2 text-xs font-medium sm:text-sm">
           <CalendarDays size={16} />
           {currentDate}
         </div>
@@ -44,7 +44,7 @@ function DashboardHeader({ user }) {
           Welcome back, {firstName}!
         </h1>
 
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-indigo-100">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-white">
           Here's what's happening with your workspace today. Stay organized,
           collaborate and keep your projects moving.
         </p>

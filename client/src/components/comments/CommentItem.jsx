@@ -58,10 +58,10 @@ export default function CommentItem({
 
   return (
     <>
-      <article className="space-y-4 rounded-2xl border border-border bg-surface p-4 transition-all duration-200 hover:border-primary/20 hover:shadow-sm">
+      <article className="space-y-4 rounded-2xl border border-border bg-surface p-4 motion-safe:transition-all motion-safe:duration-200 hover:border-primary-text/20 hover:shadow-sm">
         {/* Author */}
         <header className="flex items-start gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary-text">
             {getInitials(comment.authorName)}
           </div>
 
@@ -113,7 +113,7 @@ export default function CommentItem({
                     size="sm"
                     variant="ghost"
                     disabled={deleting}
-                    className="text-danger hover:bg-danger/10"
+                    className="enabled:text-danger-text! enabled:hover:bg-danger-bg!"
                     onClick={() => {
                       setDeleteError(null);
                       setIsDeleteOpen(true);
@@ -138,15 +138,15 @@ export default function CommentItem({
         size="sm"
       >
         <div className="space-y-4">
-          <div className="flex items-start gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4">
-            <Trash2 size={22} className="shrink-0 text-danger" />
+          <div className="flex items-start gap-3 rounded-xl border border-danger-text/20 bg-danger-bg p-4">
+            <Trash2 size={22} className="shrink-0 text-danger-text" />
 
             <div>
-              <p className="font-semibold text-danger">
+              <p className="font-semibold text-danger-text">
                 Permanently Delete Comment
               </p>
 
-              <p className="mt-2 text-sm text-text-secondary">
+              <p className="mt-2 text-sm text-neutral-text">
                 Are you sure you want to delete this comment?
               </p>
             </div>
@@ -155,7 +155,7 @@ export default function CommentItem({
           {deleteError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl bg-danger/10 p-3 text-sm text-danger"
+              className="flex items-start gap-2 rounded-xl bg-danger-bg p-3 text-sm text-danger-text"
             >
               <AlertCircle size={17} className="shrink-0" />
 

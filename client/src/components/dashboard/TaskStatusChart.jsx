@@ -3,6 +3,10 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import Card from "../ui/Card.jsx";
 import EmptyState from "../ui/EmptyState.jsx";
 
+// Retain the dashboard status hues while increasing contrast on each surface.
+const statusColor = (color) =>
+  `color-mix(in srgb, ${color} 70%, var(--color-text-primary))`;
+
 // Custom Chart Tooltip
 function ChartTooltip({ active, payload, totalTasks }) {
   if (!active || !payload?.length) return null;
@@ -14,11 +18,11 @@ function ChartTooltip({ active, payload, totalTasks }) {
     : 0;
 
   return (
-    <div className="rounded-xl border border-border bg-surface p-3 shadow-lg">
+    <div className="rounded-xl border border-border bg-surface p-3 shadow-md">
       <div className="flex items-center gap-2">
         <span
           className="size-2.5 rounded-full"
-          style={{ backgroundColor: item.color }}
+          style={{ backgroundColor: statusColor(item.color) }}
         />
 
         <p className="text-sm font-semibold text-text-primary">{item.name}</p>
@@ -62,18 +66,22 @@ function TaskStatusChart({ data = [] }) {
                   paddingAngle={3}
                   cornerRadius={5}
                   stroke="none"
+                  isAnimationActive="auto"
                   animationDuration={800}
                 >
                   {data.map((item) => (
                     <Cell
                       key={item.name}
-                      fill={item.color}
-                      className="transition-opacity duration-200 hover:opacity-80"
+                      fill={statusColor(item.color)}
+                      className="motion-safe:transition-opacity motion-safe:duration-200 hover:opacity-95"
                     />
                   ))}
                 </Pie>
 
-                <Tooltip content={<ChartTooltip totalTasks={totalTasks} />} />
+                <Tooltip
+                  isAnimationActive="auto"
+                  content={<ChartTooltip totalTasks={totalTasks} />}
+                />
               </PieChart>
             </ResponsiveContainer>
 
@@ -97,11 +105,11 @@ function TaskStatusChart({ data = [] }) {
               return (
                 <div
                   key={item.name}
-                  className="flex items-center gap-3 rounded-xl p-3 transition-colors duration-200 hover:bg-background"
+                  className="flex items-center gap-3 rounded-xl p-3 motion-safe:transition-colors motion-safe:duration-200 hover:bg-background"
                 >
                   <span
                     className="size-3 shrink-0 rounded-full"
-                    style={{ backgroundColor: item.color }}
+                    style={{ backgroundColor: statusColor(item.color) }}
                   />
 
                   <span className="text-sm font-medium text-text-secondary">

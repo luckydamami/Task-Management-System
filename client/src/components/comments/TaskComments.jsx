@@ -240,7 +240,7 @@ function TaskComments({ projectId, taskId }) {
       {/* Comments Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <div className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary-text">
             <MessageSquare size={22} />
           </div>
 
@@ -318,9 +318,9 @@ function TaskComments({ projectId, taskId }) {
       {memberProjectId === projectId && memberError && (
         <div
           role="alert"
-          className="space-y-3 rounded-xl border border-danger/20 bg-danger/5 p-4"
+          className="space-y-3 rounded-xl border border-danger-text/20 bg-danger-bg p-4"
         >
-          <div className="flex items-center gap-2 text-sm text-danger">
+          <div className="flex items-center gap-2 text-sm text-danger-text">
             <AlertCircle size={18} />
             Unable to verify comment permissions.
           </div>
@@ -337,7 +337,7 @@ function TaskComments({ projectId, taskId }) {
 
       {/* Archived Warning */}
       {isArchived && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/10 p-4 text-sm text-warning">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-text/20 bg-warning-bg p-4 text-sm text-warning-text">
           <AlertTriangle size={19} className="shrink-0" />
           This project is archived. Comments are read-only.
         </div>

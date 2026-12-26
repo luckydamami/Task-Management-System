@@ -53,18 +53,18 @@ function CommentForm({ comment, onSubmit, onCancel }) {
         placeholder="Write a comment..."
         aria-invalid={Boolean(errors.content)}
         aria-describedby={errors.content ? `${inputId}-error` : undefined}
-        className="w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-indigo-100"
+        className="w-full resize-y rounded-lg border border-control-border bg-input p-3 text-sm text-text-primary outline-none placeholder:text-placeholder focus:border-focus-ring focus:ring-2 focus:ring-focus-ring aria-invalid:border-danger-text aria-invalid:focus:ring-danger-text"
         {...register("content")}
       />
 
       {errors.content && (
-        <p id={`${inputId}-error`} className="text-xs text-danger">
+        <p id={`${inputId}-error`} className="text-xs text-danger-text">
           {errors.content.message}
         </p>
       )}
 
       {errors.root && (
-        <p role="alert" className="text-sm text-danger">
+        <p role="alert" className="text-sm text-danger-text">
           {errors.root.message}
         </p>
       )}

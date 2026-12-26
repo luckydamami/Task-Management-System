@@ -46,7 +46,7 @@ function DashboardSkeleton() {
           <Skeleton className="mt-2 h-4 w-48 max-w-full" />
 
           <div className="flex h-64 items-center justify-center">
-            <div className="size-44 rounded-full border-[24px] border-border motion-safe:animate-pulse" />
+            <div className="size-44 rounded-full border-[24px] border-skeleton motion-safe:animate-pulse" />
           </div>
 
           <div className="space-y-4 border-t border-border pt-4">

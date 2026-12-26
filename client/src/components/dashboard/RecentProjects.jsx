@@ -32,12 +32,12 @@ function RecentProjects({ projects = [] }) {
 
         <Link
           to={ROUTES.PROJECTS}
-          className="group flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+          className="group flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-xs font-semibold text-primary-text motion-safe:transition-colors hover:bg-primary/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           View all
           <ArrowRight
             size={16}
-            className="transition-transform motion-safe:group-hover:translate-x-1"
+            className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
           />
         </Link>
       </div>
@@ -64,11 +64,11 @@ function RecentProjects({ projects = [] }) {
             return (
               <div
                 key={project._id}
-                className="group rounded-xl border border-border p-4 transition-all duration-300 hover:border-primary/30 hover:bg-primary/5 hover:shadow-sm"
+                className="group rounded-xl border border-border p-4 motion-safe:transition-all motion-safe:duration-300 hover:border-primary-text/30 hover:bg-primary/5 hover:shadow-sm"
               >
                 {/* Project Information */}
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-transform duration-300 motion-safe:group-hover:scale-110">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-text motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-110">
                     <FolderKanban size={21} />
                   </div>
 
@@ -77,7 +77,7 @@ function RecentProjects({ projects = [] }) {
                       {project.name}
                     </h3>
 
-                    <p className="mt-1 text-xs text-text-secondary">
+                    <p className="mt-1 text-xs text-text-secondary group-hover:text-neutral-text">
                       {project.completedTasks}/{project.totalTasks} tasks
                       completed
                     </p>
@@ -92,13 +92,13 @@ function RecentProjects({ projects = [] }) {
 
                 {/* Progress Information */}
                 <div className="mt-5 flex items-center justify-between">
-                  <span className="text-xs font-medium text-text-secondary">
+                  <span className="text-xs font-medium text-text-secondary group-hover:text-neutral-text">
                     Project Progress
                   </span>
 
                   <span
                     className={`text-sm font-bold ${
-                      progress === 100 ? "text-success" : "text-primary"
+                      progress === 100 ? "text-success-text" : "text-primary-text"
                     }`}
                   >
                     {progress}%
@@ -115,10 +115,10 @@ function RecentProjects({ projects = [] }) {
                   className="mt-2 h-2 overflow-hidden rounded-full bg-border"
                 >
                   <div
-                    className={`h-full rounded-full transition-all duration-500 ${
+                    className={`h-full rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                       progress === 100
-                        ? "bg-success"
-                        : "bg-linear-to-r from-primary to-secondary"
+                        ? "bg-success-text"
+                        : "bg-linear-to-r from-primary-text to-secondary-text"
                     }`}
                     style={{ width: `${progress}%` }}
                   />

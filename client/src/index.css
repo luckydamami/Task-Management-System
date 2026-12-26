@@ -14,6 +14,7 @@
   --color-surface: #ffffff;
   --color-surface-hover: #f1f5f9;
   --color-border: #e2e8f0;
+  --color-control-border: #808b9c;
 
   --color-text-primary: #0f172a;
   --color-text-secondary: #64748b;
@@ -60,7 +61,8 @@
     --color-background: #0f172a;
     --color-surface: #1e293b;
     --color-surface-hover: #334155;
-    --color-border: #475569;
+    --color-border: #36455a;
+    --color-control-border: #7c8fa9;
 
     --color-text-primary: #f1f5f9;
     --color-text-secondary: #a8b6cc;
@@ -89,7 +91,6 @@
 
   body {
     margin: 0;
-    min-width: 320px;
     min-height: 100vh;
     font-family: var(--font-sans);
     background-color: var(--color-background);
@@ -126,5 +127,18 @@
   ::selection {
     background-color: var(--color-selection-bg);
     color: var(--color-selection-text);
+  }
+}
+
+@layer components {
+  .auth-panel input[type="password"]::-ms-reveal {
+    color: var(--color-text-primary);
+  }
+
+  /* Use an inset shadow so autofill leaves the input's focus ring intact. */
+  .auth-panel input:autofill {
+    @apply inset-shadow-[0_0_0_1000px_var(--color-input)];
+    -webkit-text-fill-color: var(--color-text-primary);
+    caret-color: var(--color-text-primary);
   }
 }
