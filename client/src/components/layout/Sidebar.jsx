@@ -1,8 +1,8 @@
 import { Link, NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
-
 import { LayoutDashboard, FolderKanban, ListTodo, X } from "lucide-react";
 
+import Brand from "../common/Brand.jsx";
 import { ROUTES } from "../../constants/routes.js";
 
 const navigation = [
@@ -31,85 +31,107 @@ function Sidebar({ isOpen, onClose }) {
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
       )}
 
+      {/* Sidebar */}
       <aside
         className={`
           fixed inset-y-0 left-0 z-50
           flex w-64 flex-col
-          border-r border-slate-200 bg-white
+          border-r border-border bg-surface
           transition-transform duration-300
-          lg:translate-x-0 lg:visible
-          ${isOpen ? "translate-x-0 visible" : "-translate-x-full invisible"}
+          motion-reduce:transition-none
+          lg:visible lg:translate-x-0
+          ${isOpen ? "visible translate-x-0" : "invisible -translate-x-full"}
         `}
       >
         {/* Brand */}
-        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
-          <Link
-            to={ROUTES.DASHBOARD}
-            onClick={onClose}
-            className="flex items-center gap-3"
-          >
-            <img src="/flowpilot_logo.png" alt="" className="size-11" />
-
-            <span className="text-xl font-bold">Flow-Pilot</span>
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-border px-5">
+          <Link to={ROUTES.DASHBOARD} onClick={onClose}>
+            <Brand showTagline />
           </Link>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-text-secondary hover:bg-background lg:hidden"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto p-4">
-          <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 overflow-y-auto px-4 py-6"
+        >
+          <p className="mb-4 px-3 text-[11px] font-bold uppercase tracking-widest text-text-secondary">
             Workspace
           </p>
 
-          <div className="space-y-1">
+          <div className="space-y-2">
             {navigation.map(({ label, path, icon: Icon }) => (
               <NavLink
                 key={path}
                 to={path}
                 onClick={onClose}
+                end={path === ROUTES.DASHBOARD}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-lg px-3 py-3
-                  text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-indigo-50 text-primary"
-                      : "text-slate-600 hover:bg-slate-100"
-                  }`
+                  `
+                    relative flex items-center gap-3
+                    rounded-xl px-4 py-3
+                    text-sm font-semibold
+                    transition-colors duration-200
+                    focus-visible:outline-2
+                    focus-visible:outline-primary
+                    ${
+                      isActive
+                        ? "bg-primary/10 text-primary"
+                        : "text-text-secondary hover:bg-background hover:text-text-primary"
+                    }
+                  `
                 }
               >
-                <Icon size={20} />
-                {label}
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="absolute inset-y-2 left-0 w-1 rounded-full bg-primary" />
+                    )}
+
+                    <Icon
+                      size={20}
+                      strokeWidth={isActive ? 2.5 : 2}
+                      aria-hidden="true"
+                    />
+
+                    <span>{label}</span>
+                  </>
+                )}
               </NavLink>
             ))}
           </div>
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="border-t border-slate-200 p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-primary">
+        <div className="shrink-0 border-t border-border p-4">
+          <div className="flex items-center gap-3 rounded-xl bg-background p-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary">
               {user?.name?.charAt(0).toUpperCase() || "U"}
             </div>
 
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">
-                {user?.name || "Flow-Pilot User"}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-text-primary">
+                {user?.name || "FlowPilot User"}
               </p>
 
-              <p className="text-xs text-slate-500">My workspace</p>
+              <p className="mt-0.5 truncate text-xs text-text-secondary">
+                My workspace
+              </p>
             </div>
           </div>
         </div>

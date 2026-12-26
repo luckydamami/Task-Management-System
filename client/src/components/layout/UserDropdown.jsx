@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
-
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, LoaderCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { logoutUser } from "../../features/auth/authThunks.js";
@@ -14,14 +13,21 @@ function UserDropdown() {
   const dropdownRef = useRef(null);
   const buttonRef = useRef(null);
 
-  const user = useSelector((state) => state.auth.user);
-
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const user = useSelector((state) => state.auth.user);
   const loading = useSelector((state) => state.auth.loading);
 
-  // Close dropdown on outside click or Escape
+  const initials =
+    user?.name
+      ?.trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((name) => name.charAt(0).toUpperCase())
+      .join("") || "U";
+
+  // Close on outside click or Escape
   useEffect(() => {
     const handleOutsideClick = (event) => {
       if (!dropdownRef.current?.contains(event.target)) {
@@ -45,12 +51,12 @@ function UserDropdown() {
     };
   }, [isOpen]);
 
+  // Logout
   const handleLogout = async () => {
     try {
       await dispatch(logoutUser()).unwrap();
 
       setIsOpen(false);
-
       toast.success("Logged out successfully");
 
       navigate(ROUTES.LOGIN, {
@@ -63,51 +69,100 @@ function UserDropdown() {
 
   return (
     <div ref={dropdownRef} className="relative">
-      {/* Profile Button */}
+      {/* Background Blur Overlay */}
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-sm"
+        />
+      )}
+      {/* Profile Trigger */}
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={isOpen}
         aria-label="User profile"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-3 rounded-lg p-1.5 hover:bg-slate-100"
+        className="
+          flex items-center gap-3 rounded-xl p-1.5
+          transition-colors hover:bg-background
+          focus-visible:outline-2
+          relative z-50
+          focus-visible:outline-primary
+        "
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-primary">
-          {user?.name?.charAt(0).toUpperCase() || "U"}
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary">
+          {initials}
         </div>
 
-        <span className="hidden max-w-32 truncate text-sm font-medium md:block">
-          {user?.name || "User"}
-        </span>
+        <div className="hidden max-w-32 text-left md:block">
+          <p className="truncate text-sm font-bold text-text-primary">
+            {user?.name || "User"}
+          </p>
 
-        <ChevronDown size={16} className="text-slate-500" />
+          <p className="text-xs text-text-secondary">My workspace</p>
+        </div>
+
+        <ChevronDown
+          size={16}
+          className={`
+            text-text-secondary transition-transform
+            ${isOpen ? "rotate-180" : ""}
+          `}
+        />
       </button>
 
-      {/* Dropdown */}
+      {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-slate-200 bg-white shadow-lg">
+        <div className="absolute right-0 top-full z-50 mt-3 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
           {/* User Information */}
-          <div className="border-b border-slate-200 p-4">
-            <p className="truncate text-sm font-semibold">
-              {user?.name || "Flow-Pilot User"}
-            </p>
+          <div className="border-b border-border p-4">
+            <div className="flex items-center gap-3">
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 font-bold text-primary">
+                {initials}
+              </div>
 
-            <p className="mt-1 truncate text-xs text-slate-500">
-              {user?.email || "No email available"}
-            </p>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-text-primary">
+                  {user?.name || "FlowPilot User"}
+                </p>
+
+                <p className="mt-1 truncate text-xs text-text-secondary">
+                  {user?.email || "No email available"}
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* Logout Button */}
+          {/* Account Actions */}
           <div className="p-2">
+            <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-text-secondary">
+              Account
+            </p>
+
             <button
               type="button"
               onClick={handleLogout}
               disabled={loading}
-              className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-danger hover:bg-red-50 disabled:opacity-50"
+              className="
+                flex w-full items-center gap-3
+                rounded-xl px-3 py-3 text-left
+                text-sm font-semibold text-danger
+                transition-colors hover:bg-danger/10
+                disabled:cursor-not-allowed
+                disabled:opacity-50
+                focus-visible:outline-2
+                focus-visible:outline-danger
+              "
             >
-              <LogOut size={17} />
+              {loading ? (
+                <LoaderCircle size={18} className="motion-safe:animate-spin" />
+              ) : (
+                <LogOut size={18} />
+              )}
 
-              {loading ? "Logging out..." : "Logout"}
+              {loading ? "Logging out..." : "Sign Out"}
             </button>
           </div>
         </div>

@@ -1,23 +1,57 @@
 import { Menu } from "lucide-react";
+
 import Breadcrumbs from "./Breadcrumbs.jsx";
 import UserDropdown from "./UserDropdown.jsx";
 
 function Navbar({ isSidebarOpen, onMenuClick }) {
   return (
-    <header className="flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-3 sm:px-6">
-      <div className="flex min-w-0 items-center gap-2">
+    <header
+      className="
+        sticky top-0 z-[60]
+        flex h-16 items-center justify-between gap-3
+        border-b border-border
+        bg-surface
+        px-4 sm:px-6 lg:h-20 lg:px-8
+      "
+    >
+      {/* Left Section */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {/* Mobile Menu Button */}
         <button
           type="button"
           aria-label="Open sidebar"
           aria-expanded={isSidebarOpen}
           onClick={onMenuClick}
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          className="
+            inline-flex size-10 shrink-0
+            items-center justify-center
+            rounded-xl border border-border
+            text-text-secondary
+            transition-colors
+            hover:bg-background hover:text-primary
+            focus-visible:outline-2
+            focus-visible:outline-primary
+            lg:hidden
+          "
         >
-          <Menu size={21} />
+          <Menu size={22} />
         </button>
-        <Breadcrumbs />
+
+        {/* Breadcrumbs */}
+        <div className="min-w-0">
+          <Breadcrumbs />
+        </div>
       </div>
-      <UserDropdown />
+
+      {/* Right Section */}
+      <div className="flex shrink-0 items-center gap-3">
+        <div
+          aria-hidden="true"
+          className="hidden h-8 w-px bg-border sm:block"
+        />
+
+        <UserDropdown />
+      </div>
     </header>
   );
 }
