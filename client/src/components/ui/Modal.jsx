@@ -54,7 +54,7 @@ function Modal({
     >
       {/* Modal Header */}
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-surface px-5 py-4 sm:px-6">
-        <div>
+        <div className="min-w-0 wrap-anywhere">
           <h2 id={titleId} className="text-lg font-bold tracking-tight">
             {title}
           </h2>

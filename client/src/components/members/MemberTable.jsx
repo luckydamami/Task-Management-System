@@ -6,6 +6,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 
+import { getInitials } from "../../utils/getInitials.js";
 import Badge from "../ui/Badge.jsx";
 
 import { MEMBER_ROLE_VARIANTS } from "../../constants/memberConstants.js";
@@ -15,14 +16,6 @@ const avatarStyles = {
   manager: "bg-primary/10 text-primary",
   member: "bg-secondary/10 text-teal-700",
 };
-
-const getInitials = (name) =>
-  name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("") || "U";
 
 const formatDate = (date) =>
   date

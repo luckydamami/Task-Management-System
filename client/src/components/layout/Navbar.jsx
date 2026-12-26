@@ -7,7 +7,7 @@ function Navbar({ isSidebarOpen, onMenuClick }) {
   return (
     <header
       className="
-        sticky top-0 z-[60]
+        sticky top-0 z-30 lg:z-[60]
         flex h-16 items-center justify-between gap-3
         border-b border-border
         bg-surface
@@ -20,6 +20,7 @@ function Navbar({ isSidebarOpen, onMenuClick }) {
         <button
           type="button"
           aria-label="Open sidebar"
+          aria-controls="workspace-sidebar"
           aria-expanded={isSidebarOpen}
           onClick={onMenuClick}
           className="

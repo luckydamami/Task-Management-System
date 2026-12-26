@@ -9,6 +9,7 @@ import {
   ArrowRightLeft,
 } from "lucide-react";
 
+import { getInitials } from "../../utils/getInitials.js";
 import Badge from "../ui/Badge.jsx";
 import Select from "../ui/Select.jsx";
 
@@ -18,15 +19,6 @@ import {
 } from "../../constants/taskConstants.js";
 
 import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
-
-// Generate avatar initials
-const getInitials = (name) =>
-  name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("") || "U";
 
 // Priority accent colors
 const priorityAccents = {

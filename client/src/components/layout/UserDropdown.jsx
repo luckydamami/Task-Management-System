@@ -5,6 +5,7 @@ import { ChevronDown, LogOut, LoaderCircle } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { logoutUser } from "../../features/auth/authThunks.js";
+import { getInitials } from "../../utils/getInitials.js";
 import { ROUTES } from "../../constants/routes.js";
 
 function UserDropdown() {
@@ -19,16 +20,12 @@ function UserDropdown() {
   const user = useSelector((state) => state.auth.user);
   const loading = useSelector((state) => state.auth.loading);
 
-  const initials =
-    user?.name
-      ?.trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((name) => name.charAt(0).toUpperCase())
-      .join("") || "U";
+  const initials = getInitials(user?.name);
 
   // Close on outside click or Escape
   useEffect(() => {
+    if (!isOpen) return;
+
     const handleOutsideClick = (event) => {
       if (!dropdownRef.current?.contains(event.target)) {
         setIsOpen(false);
@@ -36,7 +33,7 @@ function UserDropdown() {
     };
 
     const handleEscape = (event) => {
-      if (event.key === "Escape" && isOpen) {
+      if (event.key === "Escape") {
         setIsOpen(false);
         buttonRef.current?.focus();
       }

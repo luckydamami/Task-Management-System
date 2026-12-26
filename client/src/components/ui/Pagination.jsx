@@ -11,11 +11,11 @@ function Pagination({ page, pageSize, totalItems, onPageChange }) {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <p className="text-sm text-slate-500">
+      <p role="status" className="text-sm text-slate-500">
         Showing {start}–{end} of {totalItems} results
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
           size="sm"

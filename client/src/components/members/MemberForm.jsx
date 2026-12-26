@@ -15,6 +15,7 @@ import {
 
 import { getAvailableUsersApi } from "../../api/memberApi.js";
 
+import { getInitials } from "../../utils/getInitials.js";
 import Input from "../ui/Input.jsx";
 import Select from "../ui/Select.jsx";
 import Button from "../ui/Button.jsx";
@@ -116,20 +117,13 @@ function MemberForm({ projectId, member, currentRole, onSubmit, onCancel }) {
     setValue("name", "");
   };
 
-  const initials = member?.name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
-
   return (
     <form onSubmit={handleSubmit(submitForm)} className="space-y-5" noValidate>
       {/* Form Header */}
       {isEditing ? (
         <div className="flex items-center gap-4 rounded-xl border border-border bg-background p-4">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
-            {initials || "U"}
+            {getInitials(member?.name)}
           </div>
 
           <div className="min-w-0 flex-1">

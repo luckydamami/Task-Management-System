@@ -56,8 +56,10 @@ function MyTasks() {
 
   const user = useSelector((state) => state.auth.user);
 
-  const { myTasks, myTasksLoading, myTasksError, mutationLoading } =
-    useSelector((state) => state.tasks);
+  const myTasks = useSelector((state) => state.tasks.myTasks);
+  const myTasksLoading = useSelector((state) => state.tasks.myTasksLoading);
+  const myTasksError = useSelector((state) => state.tasks.myTasksError);
+  const mutationLoading = useSelector((state) => state.tasks.mutationLoading);
 
   const members = useSelector((state) => state.members.members);
 

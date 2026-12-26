@@ -2,17 +2,10 @@ import { useState } from "react";
 
 import { Pencil, Trash2, AlertCircle } from "lucide-react";
 
+import { getInitials } from "../../utils/getInitials.js";
 import Button from "../ui/Button.jsx";
 import Modal from "../ui/Modal.jsx";
 import CommentForm from "./CommentForm.jsx";
-
-const getInitials = (name) =>
-  name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("") || "U";
 
 export default function CommentItem({
   comment,

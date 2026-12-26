@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { LayoutDashboard, FolderKanban, ListTodo, X } from "lucide-react";
@@ -25,6 +26,16 @@ const navigation = [
 
 function Sidebar({ isOpen, onClose }) {
   const user = useSelector((state) => state.auth.user);
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const trigger = document.activeElement;
+    closeButtonRef.current?.focus();
+
+    return () => trigger?.focus();
+  }, [isOpen]);
 
   return (
     <>
@@ -39,6 +50,7 @@ function Sidebar({ isOpen, onClose }) {
 
       {/* Sidebar */}
       <aside
+        id="workspace-sidebar"
         className={`
           fixed inset-y-0 left-0 z-50
           flex w-64 flex-col
@@ -56,6 +68,7 @@ function Sidebar({ isOpen, onClose }) {
           </Link>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"

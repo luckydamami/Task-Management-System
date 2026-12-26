@@ -8,33 +8,15 @@ import {
   ListTodo,
 } from "lucide-react";
 
+import { formatTaskDate, isTaskOverdue } from "../../utils/taskUtils.js";
+import { getInitials } from "../../utils/getInitials.js";
 import Badge from "../ui/Badge.jsx";
 import Select from "../ui/Select.jsx";
 
 import {
-  TASK_STATUS,
   getTaskStatusOptions,
   TASK_PRIORITY_VARIANTS,
 } from "../../constants/taskConstants.js";
-
-const formatDate = (date) => {
-  if (!date) return "No due date";
-
-  return new Date(date).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-};
-
-const getInitials = (name) =>
-  name
-    ?.trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("") || "U";
 
 // Task Identity
 function TaskIdentity({ task }) {
@@ -112,18 +94,7 @@ function TaskAssignee({ assignee }) {
 
 // Task Due Date
 function TaskDueDate({ task }) {
-  const today = new Date();
-
-  const todayDate = [
-    today.getFullYear(),
-    String(today.getMonth() + 1).padStart(2, "0"),
-    String(today.getDate()).padStart(2, "0"),
-  ].join("-");
-
-  const isOverdue =
-    task.dueDate &&
-    task.status !== TASK_STATUS.COMPLETED &&
-    task.dueDate.slice(0, 10) < todayDate;
+  const isOverdue = isTaskOverdue(task);
 
   return (
     <div>
@@ -133,7 +104,7 @@ function TaskDueDate({ task }) {
         }`}
       >
         <CalendarDays size={15} />
-        {formatDate(task.dueDate)}
+        {formatTaskDate(task.dueDate)}
       </div>
 
       {isOverdue && (
